@@ -213,7 +213,7 @@ select{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:2p
 </style>
 <main class="wrap hidden" id="tab-crew">
   <div class="crew" id="crew"></div>
-  <div class="card"><b>Daten zurücksetzen</b><p class="muted" style="margin:4px 0 10px">Löscht Biere, Häkchen und Bingo. Mit Datenbank für alle.</p><button class="btn2" id="reset" style="border-color:var(--rot);color:var(--rot)">Alles zurücksetzen</button><div id="resetOk" class="hidden links"><button class="btn" style="background:var(--rot)" id="resetJa">Ja, wirklich löschen</button><button class="btn2" id="resetNein">Abbrechen</button></div></div>
+  <div class="card" id="resetCard"><b>Daten zurücksetzen</b><p class="muted" style="margin:4px 0 10px">Löscht Biere, Häkchen und Bingo. Mit Datenbank für alle.</p><button class="btn2" id="reset" style="border-color:var(--rot);color:var(--rot)">Alles zurücksetzen</button><div id="resetOk" class="hidden links"><button class="btn" style="background:var(--rot)" id="resetJa">Ja, wirklich löschen</button><button class="btn2" id="resetNein">Abbrechen</button></div></div>
 </main>
 
 <nav role="tablist" id="nav">
@@ -332,6 +332,7 @@ async function initFirebase(){if(!FIREBASE_CONFIG)return;
     fb.on('value',snap=>{const v=snap.val();if(!v){fb.set(shared());return}applyRemote(v);
       renderHero();if(document.activeElement?.type!=='range')renderStops();renderBier();renderBingo();updMap()});
   }catch(e){toast('Datenbank nicht erreichbar, läuft lokal weiter')}}
+const CHEF=['tim','kai'];const chef=()=>CHEF.includes(ME);
 let TIMREAD={};try{TIMREAD=JSON.parse(localStorage.getItem('kiez-tim-read'))||{}}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -351,7 +352,7 @@ function renderHero(){const s=STOPS[S.akt],done=Object.keys(S.done).filter(k=>S.
   const vor=new Date()<START,dm=Math.max(0,Math.round((START-new Date())/60000));
   $('hero').innerHTML=`${vor?`<div class="cond" style="font-size:22px;background:#fff;color:var(--blau);border-radius:10px;padding:8px 12px">Start in ${Math.floor(dm/60)} Std ${dm%60} Min · Sa 14:30 Landungsbrücken</div>`:''}<div class="nr">Stopp ${S.akt+1} von ${STOPS.length} · ${esc(s.t)}</div><h2>${esc(s.n)}</h2><div>${esc(s.k)}</div>
   <div class="prog" aria-label="Fortschritt"><i style="width:${done/STOPS.length*100}%"></i></div>
-  <div class="row"><button class="btn2" id="zurueck" style="background:transparent;color:#fff;border-color:#fff">Zurück</button><button class="btn" id="weiter" style="background:#fff;color:var(--blau)">${S.akt<STOPS.length-1?'Abgehakt, weiter':'Tour beenden'}</button></div>`;
+  ${chef()?'':'<div style="font-size:14px;opacity:.8">Tim schaltet die Tour weiter.</div>'}<div class="row ${chef()?'':'hidden'}"><button class="btn2" id="zurueck" style="background:transparent;color:#fff;border-color:#fff">Zurück</button><button class="btn" id="weiter" style="background:#fff;color:var(--blau)">${S.akt<STOPS.length-1?'Abgehakt, weiter':'Tour beenden'}</button></div>`;
   $('weiter').onclick=()=>{S.done[S.akt]=true;if(S.akt<STOPS.length-1){S.akt++;toast(`Weiter zu: ${STOPS[S.akt].n}`)}else toast('Tour geschafft. Ehrenrunde!');sync('akt','done');renderTour();renderBier();updMap()};
   $('zurueck').onclick=()=>{if(S.akt>0){S.akt--;sync('akt');renderTour();renderBier();updMap()}}}
 function renderStops(){const guide=ME==='tim';
@@ -364,7 +365,7 @@ function renderStops(){const guide=ME==='tim';
     ${gk.meter?`<div class="meter"><input type="range" min="1" max="10" value="${m}" data-meter="${i}" aria-label="Unangenehm-Wert"><output id="mo${i}">${m}</output></div>`:''}
     ${gk.rad?`<div class="links"><button class="btn" data-go="spiele">Zum Glücksrad</button></div>`:''}
     <label><input type="checkbox" data-gim="${i}" ${S.gim[i]?'checked':''}> Erledigt</label></div>
-   <div class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.q)}&travelmode=walking" target="_blank" rel="noopener">Hinlaufen</a><button class="btn2" data-hier="${i}">Wir sind hier</button></div>
+   <div class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.q)}&travelmode=walking" target="_blank" rel="noopener">Hinlaufen</a>${chef()?`<button class="btn2" data-hier="${i}">Wir sind hier</button>`:''}</div>
   </div></article>`}).join('')}
 $('stops').addEventListener('change',e=>{const g=e.target.dataset.gim;const rd=e.target.dataset.read;if(rd!=null){TIMREAD[rd]=e.target.checked;try{localStorage.setItem('kiez-tim-read',JSON.stringify(TIMREAD))}catch(x){}renderPrep()}
   if(g!=null){S.gim[g]=e.target.checked;sync('gim');if(e.target.checked)toast('Gimmick erledigt. Ehre!')}});
@@ -444,7 +445,7 @@ function show(t){document.querySelectorAll('main').forEach(m=>m.classList.toggle
   if(t==='crew')renderCrew();window.scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
 
-function renderAll(){greet();renderTour();renderBier();renderBingo();renderCrew()}
+function renderAll(){greet();$('resetCard').classList.toggle('hidden',!chef());renderTour();renderBier();renderBingo();renderCrew()}
 if(!ME||!byId[ME])$('wer').classList.remove('hidden');
 renderAll();
 initFirebase();
