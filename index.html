@@ -66,6 +66,55 @@ nav button[aria-selected=true]{color:#fff;box-shadow:inset 0 4px 0 var(--akz)}
   </div>
 </div>
 
+<div id="intro" class="hidden">
+  <style>
+  #intro{position:fixed;inset:0;background:var(--hell);z-index:2100;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom))}
+  #intro h2{font-size:40px;font-weight:800;color:var(--tief)}
+  #intro h3{font-size:24px;color:var(--blau);margin-top:4px}
+  #intro ul{margin:8px 0 0;padding-left:20px}#intro li{margin-bottom:6px}
+  #intro .rolle{background:var(--blau);color:#fff;border-radius:14px;padding:14px;margin-top:12px}
+  </style>
+  <div class="wrap">
+    <div class="streifen" style="border-radius:8px"></div>
+    <div class="cond" style="font-size:18px;color:var(--blau);margin-top:16px">Trümmertours · Kieztour St. Pauli</div>
+    <h2 id="introHi">Glück auf!</h2>
+    <div class="rolle" id="introRolle"></div>
+
+    <div class="card">
+      <h3 class="cond">Der Plan</h3>
+      <ul>
+        <li><b>Samstag, 12.12., 14:30 Uhr</b> Treffpunkt an den Landungsbrücken.</li>
+        <li>Zu Fuß durch den <b>Alten Elbtunnel</b>, dann rauf zur <b>Davidwache</b>, zur <b>Herbertstraße</b> und auf den Kiez-Weihnachtsmarkt <b>Santa Pauli</b>.</li>
+        <li>Danach die <b>Reeperbahn</b> runter zu Beatles-Platz und Hans-Albers-Platz, dann Kneipen: <b>Zur Ritze, Silbersack, Elbschlosskeller</b>. Open End.</li>
+        <li><b>Tim</b> ist Tourguide und Spielführer. Er erzählt an jedem Stopp was, sagt das Gimmick an und schaltet die Tour weiter.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3 class="cond">So funktioniert die App</h3>
+      <ul>
+        <li><b>Tour:</b> Oben steht, wo wir gerade sind. Bei jedem Stopp findest du Tims Text, das Gimmick und eine Foto-Challenge. Weiterschalten macht nur Tim, bei dir springt es automatisch mit.</li>
+        <li><b>Unangenehm-Zähler:</b> Wenn Tim etwas unangenehm ist, drück den roten Knopf. Alle sehen den Stand live.</li>
+        <li><b>Karte:</b> Die Route in Google Maps und wo du gerade bist.</li>
+        <li><b>Fotos:</b> Foto zur Challenge hochladen, alle sehen es sofort. Foto antippen, dann „Teilen“ und Instagram wählen, um es bei Trümmertours zu posten.</li>
+        <li><b>Spiele:</b> Kiez-Glücksrad und Kiez-Bingo.</li>
+        <li><b>Crew:</b> Alle Jungs mit ihren Rollen. Hier kannst du auch ändern, wer du bist.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3 class="cond">Drei Regeln</h3>
+      <ul>
+        <li>Wer verloren geht: <b>Sammelpunkt Davidwache</b>.</li>
+        <li><b>Herbertstraße und fremde Leute:</b> keine Fotos.</li>
+        <li>Zwischendurch ein Wasser. Tim zählt am Ende durch, und es sollen alle zehn ankommen.</li>
+      </ul>
+      <p class="muted" style="margin:10px 0 0">Tipp: Seite im Browser „Zum Home-Bildschirm“ hinzufügen, dann liegt Trümmertours wie eine App auf deinem Handy.</p>
+    </div>
+    <button class="btn" id="introOk" style="width:100%;min-height:56px;font:800 22px 'Barlow Condensed',sans-serif">Verstanden, Glück auf!</button>
+  </div>
+</div>
+
 <header>
   <div class="wrap">
     <div><div class="cond" style="font-size:15px;letter-spacing:.08em;color:#cfe0f7">KIEZTOUR ST. PAULI · 12.12.</div><h1>Trümmertours</h1><div class="sub" id="hallo">Glück auf, Männer</div></div>
@@ -225,7 +274,9 @@ select{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:2p
 </style>
 <main class="wrap hidden" id="tab-crew">
   <h2 class="cond" style="font-size:34px;color:var(--tief);margin-top:16px">Die Trümmertours</h2>
+  <p class="muted" style="margin:4px 0 0">Falsch angemeldet? Tipp bei deinem Namen auf „Das bin ich“.</p>
   <div class="crew" id="crew"></div>
+  <div class="card"><b>Anleitung</b><p class="muted" style="margin:4px 0 10px">Plan und Bedienung nochmal ansehen.</p><button class="btn2" id="introAgain">Anleitung öffnen</button></div>
   <div class="card" id="resetCard"><b>Daten zurücksetzen</b><p class="muted" style="margin:4px 0 10px">Löscht Häkchen, Bingo und Tour-Fortschritt. Für alle.</p><button class="btn2" id="reset" style="border-color:var(--rot);color:var(--rot)">Alles zurücksetzen</button><div id="resetOk" class="hidden links"><button class="btn" style="background:var(--rot)" id="resetJa">Ja, wirklich löschen</button><button class="btn2" id="resetNein">Abbrechen</button></div></div>
 </main>
 
@@ -356,11 +407,18 @@ const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
 
 /* ---------- WER BIN ICH ---------- */
 $('werGrid').innerHTML=CREW.map(c=>`<button data-id="${c.id}"><b>${esc(c.name)}</b><span>${esc(c.rolle)}</span></button>`).join('');
-$('werGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ME=b.dataset.id;DB.setMe(ME);$('wer').classList.add('hidden');renderAll();toast(`Glück auf, ${byId[ME].kurz}!`)});
+$('werGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ME=b.dataset.id;DB.setMe(ME);$('wer').classList.add('hidden');renderAll();if(!introSeen())showIntro();else toast(`Glück auf, ${byId[ME].kurz}!`)});
 $('meBtn').addEventListener('click',()=>$('wer').classList.remove('hidden'));
 const greet=()=>{const c=byId[ME];if(!c)return;$('meBtn').textContent=c.kurz;
   const g={tim:'Guide-Modus an. Deine Texte sind aufgeklappt.',kai:'Bierbeauftragter im Dienst.',moritz:'Joel hat dich im Blick.',joel:'Heute frei. Angeblich.',raphi:'Ausweis griffbereit?',linus:'Maggi eingepackt?',lennart:'Heute schon was Gutes getan?',kruse:'Umarmungen bereithalten.',deiters:'Bart gekämmt, Kapitän?',alex:'Das Fundament steht.'};
   $('hallo').textContent=`Glück auf, ${c.kurz}. ${g[c.id]||''}`};
+
+/* ---------- INTRO ---------- */
+const introSeen=()=>{try{return localStorage.getItem('kiez-intro')==='1'}catch(e){return false}};
+function showIntro(){const c=byId[ME];$('introHi').textContent=c?`Glück auf, ${c.kurz}!`:'Glück auf!';
+  $('introRolle').innerHTML=c?`<div class="cond" style="font-size:16px;opacity:.85">Deine Rolle heute</div><div class="cond" style="font-size:28px;font-weight:800">${esc(c.rolle)}</div><div>${esc(c.info)}</div>`:'';
+  $('introRolle').classList.toggle('hidden',!c);$('intro').classList.remove('hidden');$('intro').scrollTop=0}
+$('introOk').onclick=()=>{try{localStorage.setItem('kiez-intro','1')}catch(e){}$('intro').classList.add('hidden');window.scrollTo(0,0);if(ME)toast(`Glück auf, ${byId[ME].kurz}!`)};
 
 /* ---------- TOUR ---------- */
 function renderHero(){const s=STOPS[S.akt],done=Object.keys(S.done).filter(k=>S.done[k]).length;
@@ -451,7 +509,9 @@ $('bingo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('bingoReset').onclick=()=>{S.bingo=shuffle(BINGO);S.bingoOn=[];sync('bingo','bingoOn');renderBingo()};
 
 /* ---------- CREW ---------- */
-function renderCrew(){$('crew').innerHTML=CREW.map(c=>`<article class="${c.id===ME?'ich':''}"><div class="av">${ini(c.name)}</div><div><h3>${esc(c.name)}</h3><div class="rolle">${esc(c.rolle)}</div><div class="muted">${esc(c.info)}</div></div></article>`).join('')}
+function renderCrew(){$('crew').innerHTML=CREW.map(c=>`<article class="${c.id===ME?'ich':''}"><div class="av">${ini(c.name)}</div><div><h3>${esc(c.name)}</h3><div class="rolle">${esc(c.rolle)}</div><div class="muted">${esc(c.info)}</div><div class="links" style="margin-top:8px">${c.id===ME?'<span class="tag" style="background:var(--rot);color:#fff">Das bist du</span>':`<button class="btn2" data-me="${c.id}">Das bin ich</button>`}</div></div></article>`).join('')}
+$('crew').addEventListener('click',e=>{const b=e.target.closest('button[data-me]');if(!b)return;ME=b.dataset.me;DB.setMe(ME);renderAll();window.scrollTo(0,0);toast(`Du bist jetzt ${byId[ME].kurz}`)});
+$('introAgain').onclick=showIntro;
 $('reset').onclick=()=>$('resetOk').classList.remove('hidden');
 $('resetNein').onclick=()=>$('resetOk').classList.add('hidden');
 $('resetJa').onclick=()=>{S=fresh();save();if(fb)fb.set(shared());$('resetOk').classList.add('hidden');renderAll();updMap();toast('Alles zurückgesetzt')};
@@ -486,7 +546,7 @@ function show(t){document.querySelectorAll('main').forEach(m=>m.classList.toggle
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
 
 function renderAll(){greet();$('resetCard').classList.toggle('hidden',!chef());renderTour();renderBier();renderBingo();renderCrew()}
-if(!ME||!byId[ME])$('wer').classList.remove('hidden');
+if(!ME||!byId[ME])$('wer').classList.remove('hidden');else if(!introSeen())showIntro();
 renderAll();
 initFirebase();
 }
