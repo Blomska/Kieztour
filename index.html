@@ -33,7 +33,7 @@ header .sub{font-size:14px;opacity:.85}
 .me{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:0 14px;font-size:14px;white-space:nowrap}
 
 /* Tabs unten */
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--tief);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:1000}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--tief);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:1000}
 nav button{background:none;color:#b9cdea;border-radius:0;min-height:62px;font-family:"Barlow Condensed";font-size:17px;letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav button svg{width:22px;height:22px}
 nav button[aria-selected=true]{color:#fff;box-shadow:inset 0 4px 0 var(--akz)}
@@ -112,7 +112,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--blau)
       <li>An Bartüren teilst du die Truppe in zwei Fünfergruppen, große Männergruppen werden gern abgewiesen.</li>
       <li>Herbertstraße: nur von außen zeigen, keine Fotos, weitergehen.</li>
       <li>An jedem Stopp: erst dein Text, dann das Gimmick, dann „Abgehakt, weiter“. Den Knopf drückst nur du, dann springt die Tour bei allen mit.</li>
-      <li>Wenn du heute was ausprobierst (Bier-Counter, Bingo), drück danach unter Crew „Alles zurücksetzen“.</li>
+      <li>Wenn du heute was ausprobierst (Bingo, Häkchen), drück danach unter Crew „Alles zurücksetzen“.</li>
     </ul></div></details>
   </section>
   <div id="stops"></div>
@@ -142,37 +142,6 @@ select{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:2p
     <select id="gSel" style="margin-top:10px" aria-label="Stopp wählen"></select>
     <iframe class="gmaps" id="gFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Google Maps Stopp"></iframe>
     <div class="links"><a id="gNav" target="_blank" rel="noopener">Zu Fuß hierhin navigieren</a></div>
-  </div>
-</main>
-
-<!-- BIER -->
-<style>
-.big{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--blau);color:#fff;border-radius:18px;padding:18px;margin:14px 0}
-.big .zahl{font:800 clamp(64px,18vw,104px)/.9 "Barlow Condensed"}
-.big button{background:#fff;color:var(--blau);font:800 26px "Barlow Condensed";min-height:88px;min-width:120px;border-radius:16px}
-.big .minus{background:rgba(255,255,255,.15);color:#fff;font-size:18px;min-height:40px;min-width:0;margin-top:8px}
-.rang{display:grid;gap:8px}
-.rz{display:grid;grid-template-columns:26px minmax(0,1fr) 44px 44px 32px;gap:8px;align-items:center}
-.rz .bar{background:var(--hell);border-radius:8px;height:34px;position:relative;overflow:hidden}
-.rz .bar i{position:absolute;inset:0 auto 0 0;background:var(--blau);border-radius:8px;transition:width .3s}
-.rz .bar span{position:relative;padding-left:10px;line-height:34px;font-weight:700;color:#fff;mix-blend-mode:difference;white-space:nowrap}
-.rz button{min-height:40px;padding:0;background:var(--hell);color:var(--blau);font-size:20px}
-.rz .n{font:800 22px "Barlow Condensed";text-align:right;color:var(--tief)}
-.rz.ich .bar{outline:2px solid var(--rot)}
-.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.stat div{background:#fff;border-radius:14px;padding:12px;text-align:center}
-.stat b{display:block;font:800 34px "Barlow Condensed";color:var(--blau)}
-</style>
-<main class="wrap hidden" id="tab-bier">
-  <section class="big">
-    <div><div class="muted" style="color:#cfe0f7" id="bierWer">Deine Biere</div><div class="zahl" id="meinBier">0</div><button class="minus" id="bierMinus">− eins zurück</button></div>
-    <button id="bierPlus" aria-label="Ein Bier dazu">+1 Bier</button>
-  </section>
-  <div class="stat"><div><b id="sumBier">0</b><span class="muted">Crew gesamt</span></div><div><b id="leader">–</b><span class="muted">Führt</span></div><div><b id="stopBier">0</b><span class="muted">an diesem Stopp</span></div></div>
-  <div class="card">
-    <h3 class="cond" style="font-size:26px;color:var(--tief)">Strichliste der Crew</h3>
-    <p class="muted" style="margin:4px 0 12px">Auf diesem Handy gezählt. Mit Datenbank sieht später jeder dieselbe Liste.</p>
-    <div class="rang" id="rang"></div>
   </div>
 </main>
 
@@ -213,13 +182,12 @@ select{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:2p
 </style>
 <main class="wrap hidden" id="tab-crew">
   <div class="crew" id="crew"></div>
-  <div class="card" id="resetCard"><b>Daten zurücksetzen</b><p class="muted" style="margin:4px 0 10px">Löscht Biere, Häkchen und Bingo. Mit Datenbank für alle.</p><button class="btn2" id="reset" style="border-color:var(--rot);color:var(--rot)">Alles zurücksetzen</button><div id="resetOk" class="hidden links"><button class="btn" style="background:var(--rot)" id="resetJa">Ja, wirklich löschen</button><button class="btn2" id="resetNein">Abbrechen</button></div></div>
+  <div class="card" id="resetCard"><b>Daten zurücksetzen</b><p class="muted" style="margin:4px 0 10px">Löscht Häkchen, Bingo und Tour-Fortschritt. Für alle.</p><button class="btn2" id="reset" style="border-color:var(--rot);color:var(--rot)">Alles zurücksetzen</button><div id="resetOk" class="hidden links"><button class="btn" style="background:var(--rot)" id="resetJa">Ja, wirklich löschen</button><button class="btn2" id="resetNein">Abbrechen</button></div></div>
 </main>
 
 <nav role="tablist" id="nav">
   <button role="tab" data-t="tour" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V5l5-2 6 2 5-2v15l-5 2-6-2-5 2z"/><path d="M9 3v15M15 5v15"/></svg>Tour</button>
   <button role="tab" data-t="karte" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Karte</button>
-  <button role="tab" data-t="bier" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h11v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M16 10h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M5 8a3 3 0 0 1 3-4 3 3 0 0 1 5 0 3 3 0 0 1 3 4"/></svg>Bier</button>
   <button role="tab" data-t="spiele" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>Spiele</button>
   <button role="tab" data-t="crew" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 5"/></svg>Crew</button>
 </nav>
@@ -232,7 +200,7 @@ select{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:2p
 /* ---------- CREW ---------- */
 const CREW=[
  {id:'tim',name:'Tim Hane',kurz:'Tim',rolle:'Tourguide · Schenkel des Nordens',info:'Findet eigentlich alles unangenehm, führt euch trotzdem über den Kiez. Brutale Oberschenkel, brutales Tempo.'},
- {id:'kai',name:'Kai',kurz:'Kai',rolle:'Bierbeauftragter',info:'Trinkt gern Bier, hat den Abend geplant und behält den Counter im Blick.'},
+ {id:'kai',name:'Kai',kurz:'Kai',rolle:'Bierbeauftragter',info:'Trinkt gern Bier und hat den ganzen Abend geplant.'},
  {id:'kruse',name:'Kruse',kurz:'Kruse',rolle:'Kuschelbär vom Dienst',info:'Großer Teddybär, sehr süß. Zuständig für Gruppenumarmungen und Moral.'},
  {id:'lennart',name:'Lennart',kurz:'Lennart',rolle:'Caritas-Beauftragter',info:'Ein bisschen von der Caritas. Kümmert sich um jeden, der zurückfällt.'},
  {id:'joel',name:'Joel',kurz:'Joel',rolle:'Kiez-Sheriff',info:'Polizist. Hat heute angeblich frei, behält Moritz aber trotzdem im Auge.'},
@@ -275,10 +243,10 @@ const STOPS=[
   gim:{t:'Kampf des Jahrhunderts',x:'Schwergewicht Alex gegen Taschenformat Raphi: Kampfposen-Foto, nur Posen! Kruse ist Ringrichter-Teddy, Joel sichert den Ring.'}},
  {t:'21:30',n:'Silbersack',q:'Zum Silbersack, Hamburg',ll:[53.5484,9.9560],k:'Kult-Kaschemme, Absacker Nummer eins.',
   g:'Eine der ältesten Kiezkneipen, Jukebox, gemischtes Publikum, keine Show. Genau so muss St. Pauli.',
-  gim:{t:'Caritas-Runde',x:'Lennart, ganz Caritas, spendiert dem Mann mit den wenigsten Bieren im Counter eins. Wer führt, gibt eine Runde Wasser aus.'}},
+  gim:{t:'Caritas-Runde',x:'Lennart, ganz Caritas, spendiert dem, der heute am meisten durchgemacht hat, ein Bier. Wer das ist, entscheidet Tim.'}},
  {t:'Open End',n:'Elbschlosskeller',q:'Elbschlosskeller, Hamburg',ll:[53.5517,9.9540],k:'Rund um die Uhr offen, nur kurz und nur als letzter Stopp.',
   g:'Hat rund um die Uhr geöffnet und gilt als härteste Kneipe Hamburgs. Wir trinken einen, schauen uns das an und gehen gemeinsam.',
-  gim:{t:'Letzter Mann steht',x:'Kai kürt laut Bier-Counter den Champion des Abends. Danach zählt Tim durch, ob alle zehn noch da sind.'}}
+  gim:{t:'Letzter Mann steht',x:'Die Crew wählt per Handzeichen den Mann des Abends. Danach zählt Tim durch, ob alle zehn noch da sind.'}}
 ];
 
 const BINGO=['Tim sagt „unangenehm“','Raphi wird nach dem Ausweis gefragt','Linus will Maggi','Moritz redet mit Polizei','Joel erklärt ungefragt Polizei-Regeln','Kruse umarmt einen Fremden','Jemand kommentiert Deiters\' Bart','Junggesellenabschied gesichtet','St.-Pauli-Totenkopf gesehen','Jemand im Schalke-Trikot','Einer verläuft sich','Lennart zahlt für wen anders','Alex holt Nachschlag','Kai bestellt, bevor er sitzt','Türsteher lässt uns nicht rein','Glücksrad trifft Tim'];
@@ -359,8 +327,7 @@ function renderStops(){const guide=ME==='tim';
   $('stops').innerHTML=STOPS.map((s,i)=>{const gk=s.gim,m=S.meter[i]??5;
   return `<article class="card stop ${S.done[i]?'done':''} ${i===S.akt?'akt':''}" id="s${i}"><div class="zeit">${esc(s.t)}</div><div>
    <h3>${i+1}. ${esc(s.n)}</h3><div class="muted">${esc(s.k)}</div>
-   ${S.stopBeers[i]?`<span class="tag">${S.stopBeers[i]} Bier hier</span>`:''}
-   <details ${guide?'open':''}><summary>${guide?'Dein Text, Tim':'Was Tim erzählt'}</summary><div class="guide">${esc(s.g)}${guide?`<label style="display:flex;gap:10px;align-items:center;margin-top:8px;font-weight:700;min-height:44px"><input type="checkbox" data-read="${i}" ${TIMREAD[i]?'checked':''} style="width:24px;height:24px;accent-color:var(--blau)"> Sitzt</label>`:''}</div></details>
+      <details ${guide?'open':''}><summary>${guide?'Dein Text, Tim':'Was Tim erzählt'}</summary><div class="guide">${esc(s.g)}${guide?`<label style="display:flex;gap:10px;align-items:center;margin-top:8px;font-weight:700;min-height:44px"><input type="checkbox" data-read="${i}" ${TIMREAD[i]?'checked':''} style="width:24px;height:24px;accent-color:var(--blau)"> Sitzt</label>`:''}</div></details>
    <div class="gim"><b class="cond">Gimmick: ${esc(gk.t)}</b>${esc(gk.x)}
     ${gk.meter?`<div class="meter"><input type="range" min="1" max="10" value="${m}" data-meter="${i}" aria-label="Unangenehm-Wert"><output id="mo${i}">${m}</output></div>`:''}
     ${gk.rad?`<div class="links"><button class="btn" data-go="spiele">Zum Glücksrad</button></div>`:''}
@@ -379,22 +346,7 @@ function renderPrep(){const tim=ME==='tim';$('timPrep').classList.toggle('hidden
 function renderTour(){renderHero();renderPrep();renderStops()}
 setInterval(()=>{if(Date.now()<START.getTime()+60000)renderHero()},60000);
 
-/* ---------- BIER ---------- */
-function renderBier(){const me=byId[ME];$('bierWer').textContent=me?`Biere von ${me.kurz}`:'Deine Biere';
-  $('meinBier').textContent=ME?S.beers[ME]:0;
-  const sum=CREW.reduce((a,c)=>a+S.beers[c.id],0),max=Math.max(1,...CREW.map(c=>S.beers[c.id]));
-  const sorted=CREW.slice().sort((a,b)=>S.beers[b.id]-S.beers[a.id]);
-  $('sumBier').textContent=sum;$('leader').textContent=S.beers[sorted[0].id]?sorted[0].kurz:'–';$('stopBier').textContent=S.stopBeers[S.akt]||0;
-  $('rang').innerHTML=sorted.map((c,i)=>`<div class="rz ${c.id===ME?'ich':''}"><span class="cond" style="font-size:18px;color:var(--grau)">${i+1}</span>
-   <div class="bar"><i style="width:${S.beers[c.id]/max*100}%"></i><span>${esc(c.kurz)}</span></div>
-   <button data-b="${c.id}" data-d="-1" aria-label="${esc(c.kurz)} minus">−</button><button data-b="${c.id}" data-d="1" aria-label="${esc(c.kurz)} plus">+</button><span class="n">${S.beers[c.id]}</span></div>`).join('')}
-function addBier(id,d){if(!id)return;const v=S.beers[id]+d;if(v<0)return;S.beers[id]=v;S.stopBeers[S.akt]=Math.max(0,(S.stopBeers[S.akt]||0)+d);save();bump('beers/'+id,d);bump('stopBeers/'+S.akt,d);renderBier();renderStops();
-  if(d>0&&v%3===0)toast(`${byId[id].kurz} bei ${v}. Zeit für ein Wasser dazwischen!`);
-  else if(d>0&&id==='kai'&&v===1)toast('Der Bierbeauftragte hat eröffnet.')}
-$('bierPlus').onclick=()=>{if(!ME){$('wer').classList.remove('hidden');return}addBier(ME,1)};
-$('bierMinus').onclick=()=>addBier(ME,-1);
-$('rang').addEventListener('click',e=>{const b=e.target.closest('button');if(b)addBier(b.dataset.b,+b.dataset.d)});
-
+const renderBier=()=>{};
 /* ---------- SPIELE ---------- */
 let spinning=false;
 $('radBtn').onclick=()=>{if(spinning)return;spinning=true;const ziel=CREW[Math.floor(Math.random()*CREW.length)],auf=AUFGABEN[Math.floor(Math.random()*AUFGABEN.length)];
@@ -411,7 +363,7 @@ $('bingo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('bingoReset').onclick=()=>{S.bingo=shuffle(BINGO);S.bingoOn=[];sync('bingo','bingoOn');renderBingo()};
 
 /* ---------- CREW ---------- */
-function renderCrew(){$('crew').innerHTML=CREW.map(c=>`<article class="${c.id===ME?'ich':''}"><div class="av">${ini(c.name)}</div><div><h3>${esc(c.name)}</h3><div class="rolle">${esc(c.rolle)}</div><div class="muted">${esc(c.info)}</div><span class="tag" style="margin-top:6px">${S.beers[c.id]} Bier</span></div></article>`).join('')}
+function renderCrew(){$('crew').innerHTML=CREW.map(c=>`<article class="${c.id===ME?'ich':''}"><div class="av">${ini(c.name)}</div><div><h3>${esc(c.name)}</h3><div class="rolle">${esc(c.rolle)}</div><div class="muted">${esc(c.info)}</div></div></article>`).join('')}
 $('reset').onclick=()=>$('resetOk').classList.remove('hidden');
 $('resetNein').onclick=()=>$('resetOk').classList.add('hidden');
 $('resetJa').onclick=()=>{S=fresh();save();if(fb)fb.set(shared());$('resetOk').classList.add('hidden');renderAll();updMap();toast('Alles zurückgesetzt')};
