@@ -295,16 +295,16 @@ select{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:2p
 {
 /* ---------- CREW ---------- */
 const CREW=[
- {id:'tim',name:'Tim Hane',kurz:'Tim',rolle:'Tourguide · Schenkel des Nordens',info:'Findet eigentlich alles unangenehm, führt euch trotzdem über den Kiez. Brutale Oberschenkel, brutales Tempo.'},
+ {id:'tim',name:'Tim Hane',kurz:'Tim',rolle:'Tourguide · Schenkel des Nordens',info:'Vermessungsingenieur, findet eigentlich alles unangenehm und führt euch trotzdem über den Kiez. Brutale Oberschenkel, brutales Tempo, jeder Meter vermessen.'},
  {id:'kai',name:'Kai',kurz:'Kai',rolle:'Bierbeauftragter',info:'Trinkt gern Bier und hat den ganzen Abend geplant.'},
- {id:'kruse',name:'Kruse',kurz:'Kruse',rolle:'Kuschelbär vom Dienst',info:'Großer Teddybär, sehr süß. Zuständig für Gruppenumarmungen und Moral.'},
- {id:'lennart',name:'Lennart',kurz:'Lennart',rolle:'Caritas-Beauftragter',info:'Ein bisschen von der Caritas. Kümmert sich um jeden, der zurückfällt.'},
- {id:'joel',name:'Joel',kurz:'Joel',rolle:'Kiez-Sheriff',info:'Polizist. Hat heute angeblich frei, behält Moritz aber trotzdem im Auge.'},
- {id:'moritz',name:'Moritz Göldner',kurz:'Moritz',rolle:'Stammkunde der Davidwache',info:'Wird gern verhaftet und kennt Handschellen aus der Praxis.'},
- {id:'linus',name:'Linus Göldner',kurz:'Linus',rolle:'Der Maggi-Mann',info:'Maggi auf alles. Würzt notfalls auch den Glühwein nach.'},
- {id:'deiters',name:'Deiters',kurz:'Deiters',rolle:'Bart-Kapitän',info:'Langer Bart. Sieht als Einziger aus, als hätte er wirklich mal auf einem Kutter angeheuert.'},
- {id:'alex',name:'Alex Erdmann',kurz:'Alex',rolle:'Schwergewicht · Insta-Admin',info:'Schwergewichtsklasse und Fundament der Gruppe. Postet die besten Fotos auf @truemmertours1904.'},
- {id:'raphi',name:'Raphi',kurz:'Raphi',rolle:'Taschenformat',info:'Total klein. Wird als Erster nach dem Ausweis gefragt und als Letzter im Gedränge gefunden.'}
+ {id:'kruse',name:'Kruse',kurz:'Kruse',rolle:'Kuschelbär vom Dienst',info:'Großer Teddybär, sehr süß und verheiratet, hat heute aber Ausgang. Wäscht bei der RVM Busse und erkennt einen dreckigen Bus auf 100 Meter.'},
+ {id:'lennart',name:'Lennart',kurz:'Lennart',rolle:'Caritas-Beauftragter · Maggi-Fraktion',info:'Ein bisschen von der Caritas und kümmert sich um jeden, der zurückfällt. Arbeitet bei Maggi.'},
+ {id:'joel',name:'Joel',kurz:'Joel',rolle:'Kiez-Sheriff',info:'Polizist und Hardcore-Hörer. Hat heute angeblich frei, behält Moritz aber trotzdem im Auge.'},
+ {id:'moritz',name:'Moritz Göldner',kurz:'Moritz',rolle:'Stammkunde der Davidwache',info:'Wird gern verhaftet und kennt Handschellen aus der Praxis. Schickt Lea zwischendurch ein Lebenszeichen, damit es daheim friedlich bleibt.'},
+ {id:'linus',name:'Linus Göldner',kurz:'Linus',rolle:'Der Maggi-Mann · Maggi-Fraktion',info:'Arbeitet bei Maggi und hat Maggi auf alles. Würzt notfalls auch den Glühwein nach.'},
+ {id:'deiters',name:'Deiters',kurz:'Deiters',rolle:'Bart-Kapitän · Ältester im Kader',info:'Eigentlich deutlich zu alt für so eine Tour. Der Bart ist so lang, dass er als Einziger aussieht, als hätte er wirklich mal auf einem Kutter angeheuert.'},
+ {id:'alex',name:'Alex Erdmann',kurz:'Alex',rolle:'Schwergewicht · Insta-Admin · Maggi-Fraktion',info:'Schwergewichtsklasse, Fundament der Gruppe und Kollegah-Fan. Arbeitet bei Maggi und postet die besten Fotos auf @truemmertours1904.'},
+ {id:'raphi',name:'Raphi',kurz:'Raphi',rolle:'Taschenformat · Kiez-Rookie',info:'Total klein und in manchen Disziplinen noch Rookie. Heute gibt es die Grundausbildung auf dem Kiez. Wird als Erster nach dem Ausweis gefragt und als Letzter im Gedränge gefunden.'}
 ];
 const byId=Object.fromEntries(CREW.map(c=>[c.id,c]));
 
@@ -312,7 +312,7 @@ const byId=Object.fromEntries(CREW.map(c=>[c.id,c]));
 const STOPS=[
  {t:'14:30',n:'Landungsbrücken',foto:'Gruppenfoto mit dem Hafen im Rücken.',q:'St. Pauli Landungsbrücken, Hamburg',ll:[53.5458,9.9690],k:'Treffpunkt am Hafen, erstes Bier am Wasser.',
   g:'Willkommen bei den Trümmertours, Männer. Hier legen seit über 100 Jahren die Schiffe an. Ab jetzt gilt: Wer zurückfällt, zahlt die nächste Runde.',
-  gim:{t:'Anstoß',x:'Gruppenfoto mit Hafen im Rücken. Kai ruft „Glück auf, Trümmertours!“ und eröffnet mit dem ersten Schluck offiziell den Abend.'}},
+  gim:{t:'Anstoß',x:'Gruppenfoto mit Hafen im Rücken. Kai ruft „Glück auf, Trümmertours!“ und eröffnet mit dem ersten Schluck offiziell den Abend. Bonus: Kruse bewertet als RVM-Profi den ersten Bus, den wir sehen, auf einer Skala von 1 bis 10.'}},
  {t:'14:50',n:'Alter Elbtunnel',foto:'Alle zehn in der Tunnelröhre, Raphi vorne.',q:'Alter Elbtunnel, Hamburg',ll:[53.5455,9.9662],k:'Zu Fuß unter der Elbe durch, drüben Skyline-Blick.',
   g:'Eröffnet 1911, rund 24 Meter unter der Elbe, gut 400 Meter lang. Autos fahren bis heute mit Fahrstühlen runter. Von der anderen Seite gibt\'s den besten Blick auf Hafen und Elbphilharmonie.',
   gim:{t:'Tunnel-Echo',x:'In der Röhre einmal gemeinsam „Glück auf!“ brüllen. Raphi läuft vorne, damit er nicht verloren geht.'}},
@@ -324,19 +324,19 @@ const STOPS=[
   gim:{t:'Unangenehm-O-Meter',x:'Tim erklärt die Straße, ohne rot zu werden. Die Crew bewertet, wie unangenehm ihm das war.',meter:true}},
  {t:'16:15',n:'Santa Pauli',foto:'Prost mit dem selbstgemixten Glühwein.',q:'Spielbudenplatz, Hamburg',ll:[53.5500,9.9640],k:'Kiez-Weihnachtsmarkt am Spielbudenplatz, Glühwein und Essen.',
   g:'„Hamburgs geilster Weihnachtsmarkt“, noch bis 23. Dezember. In der Glühweinapotheke mixt man sich seinen eigenen Glühwein, abends gibt\'s Showbühne und Stripzelt.',
-  gim:{t:'Glühwein-Apotheke',x:'Jeder mixt sich seinen Glühwein. Linus kürt als Maggi-Mann den Becher, der am ehesten noch Würze vertragen könnte. Danach holt sich Kruse eine Gruppenumarmung.'}},
+  gim:{t:'Glühwein-Apotheke',x:'Jeder mixt sich seinen Glühwein. Die Maggi-Fraktion (Lennart, Alex, Linus) prüft als Jury, welcher Becher am ehesten noch Würze vertragen könnte. Danach holt sich Kruse eine Gruppenumarmung.'}},
  {t:'18:00',n:'Reeperbahn',foto:'Tim von hinten, Oberschenkel im Fokus.',q:'Reeperbahn, Hamburg',ll:[53.5498,9.9575],k:'Die Meile einmal komplett ablaufen.',
-  g:'Der Name kommt von den Reepschlägern, also Seilmachern. Für ihre Taue brauchten sie eine lange, gerade Bahn. Heute ist die Reeperbahn rund 930 Meter lang.',
-  gim:{t:'Schenkel-Tempo',x:'Tim gibt mit seinen Oberschenkeln das Tempo vor. Wer zurückfällt, muss das Glücksrad drehen.',rad:true}},
+  g:'Der Name kommt von den Reepschlägern, also Seilmachern. Für ihre Taue brauchten sie eine lange, gerade Bahn. Heute ist die Reeperbahn rund 930 Meter lang. Tim, hattest du richtig geschätzt?',
+  gim:{t:'Schenkel-Tempo',x:'Vor dem Loslaufen schätzt jeder, wie lang die Reeperbahn ist. Tim schätzt als Vermessungsingenieur zuletzt und hat dabei den Ruf zu verlieren. Wer am weitesten daneben liegt, dreht das Glücksrad. Dann gibt Tim mit seinen Oberschenkeln das Tempo vor.',rad:true}},
  {t:'18:15',n:'Beatles-Platz & Große Freiheit',foto:'Die Fab Four in den Stahlsilhouetten.',q:'Beatles-Platz, Hamburg',ll:[53.5504,9.9563],k:'Wo die Beatles groß wurden: Indra, Kaiserkeller.',
   g:'Die Beatles kamen 1960 als unbekannte Band hierher und spielten im Indra und im Kaiserkeller teils acht Stunden pro Nacht. Der Name Große Freiheit stammt aus der dänischen Zeit Altonas, als hier Religions- und Gewerbefreiheit galt.',
-  gim:{t:'Fab Four',x:'Vier Mann stellen sich in die Stahlsilhouetten auf dem Platz. Deiters ist mit Bart automatisch der Spät-Beatle.'}},
+  gim:{t:'Fab Four',x:'Vier Mann stellen sich in die Stahlsilhouetten auf dem Platz. Deiters ist als Ältester mit Bart automatisch der Spät-Beatle.'}},
  {t:'19:00',n:'Hans-Albers-Platz',foto:'Die ganze Truppe mit Hans Albers.',q:'Hans-Albers-Platz, Hamburg',ll:[53.5490,9.9567],k:'Statue, Kneipen ringsum, erster Bar-Stopp.',
   g:'Hans Albers war der Hamburger Volksschauspieler und Sänger schlechthin, sein bekanntester Song heißt „Auf der Reeperbahn nachts um halb eins“. Die Statue stammt von Jörg Immendorff.',
   gim:{t:'Shanty-Pflicht',x:'Glücksrad drehen: Wer getroffen wird, stimmt einen Seemanns-Shanty an. Deiters dirigiert als Bart-Kapitän, alle singen mit.',rad:true}},
  {t:'20:00',n:'Zur Ritze',foto:'Die Truppe vor den gemalten Beinen am Eingang.',q:'Zur Ritze, Reeperbahn 140, Hamburg',ll:[53.5505,9.9545],k:'Kultkneipe mit Boxring im Keller.',
   g:'Rein geht\'s durch die berühmten gemalten Beine. Im Keller steht ein echter Boxring, in dem schon Profiboxer trainiert haben.',
-  gim:{t:'Kampf des Jahrhunderts',x:'Schwergewicht Alex gegen Taschenformat Raphi: Kampfposen-Foto, nur Posen! Kruse ist Ringrichter-Teddy, Joel sichert den Ring.'}},
+  gim:{t:'Kampf des Jahrhunderts',x:'Schwergewicht Alex gegen Taschenformat Raphi. Alex darf mit Kollegah als Einlaufmusik vom Handy einmarschieren, Joel sucht für Raphi was Hardcore aus. Dann Kampfposen-Foto, nur Posen! Kruse ist Ringrichter-Teddy.'}},
  {t:'21:30',n:'Silbersack',foto:'Beweisfoto: Lennart spendiert.',q:'Zum Silbersack, Hamburg',ll:[53.5484,9.9560],k:'Kult-Kaschemme, Absacker Nummer eins.',
   g:'Eine der ältesten Kiezkneipen, Jukebox, gemischtes Publikum, keine Show. Genau so muss St. Pauli.',
   gim:{t:'Caritas-Runde',x:'Lennart, ganz Caritas, spendiert dem, der heute am meisten durchgemacht hat, ein Bier. Wer das ist, entscheidet Tim.'}},
@@ -345,8 +345,8 @@ const STOPS=[
   gim:{t:'Letzter Mann steht',x:'Die Crew wählt per Handzeichen den Mann des Abends. Danach zählt Tim durch, ob alle zehn noch da sind.'}}
 ];
 
-const BINGO=['Tim sagt „unangenehm“','Raphi wird nach dem Ausweis gefragt','Linus will Maggi','Moritz redet mit Polizei','Joel erklärt ungefragt Polizei-Regeln','Kruse umarmt einen Fremden','Jemand kommentiert Deiters\' Bart','Junggesellenabschied gesichtet','St.-Pauli-Totenkopf gesehen','Jemand im Schalke-Trikot','Einer verläuft sich','Lennart zahlt für wen anders','Alex holt Nachschlag','Kai bestellt, bevor er sitzt','Türsteher lässt uns nicht rein','Glücksrad trifft Tim'];
-const AUFGABEN=['zahlt die nächste Runde','stimmt einen Shanty an','hält eine Rede auf Tims Oberschenkel','macht das nächste Gruppenfoto','muss Lennart einen Kurzen spendieren','holt für alle eine Runde Wasser','muss Tim umarmen. Unangenehm!','darf bestimmen, wer die Runde zahlt','erzählt die peinlichste Geschichte des Jahres','trinkt den nächsten Schluck mit links'];
+const BINGO=['Tim sagt „unangenehm“','Raphi wird nach dem Ausweis gefragt','Die Maggi-Fraktion fachsimpelt über Würze','Kruse bewertet einen Bus','Moritz schreibt Lea','Moritz redet mit Polizei','Joel erklärt ungefragt Polizei-Regeln','Kruse umarmt einen Fremden','Jemand kommentiert Deiters\' Bart','Junggesellenabschied gesichtet','St.-Pauli-Totenkopf gesehen','Jemand im Schalke-Trikot','Einer verläuft sich','Lennart zahlt für wen anders','Alex rappt Kollegah','Joel fordert Hardcore','Tim schätzt eine Entfernung','Deiters wird für den Vater von jemandem gehalten','Kai bestellt, bevor er sitzt','Türsteher lässt uns nicht rein','Glücksrad trifft Tim'];
+const AUFGABEN=['vermisst mit Tim die nächste Kneipe in Schritten','lässt einen Song seiner Wahl laufen, Kollegah und Hardcore inklusive','zahlt die nächste Runde','stimmt einen Shanty an','hält eine Rede auf Tims Oberschenkel','macht das nächste Gruppenfoto','muss Lennart einen Kurzen spendieren','holt für alle eine Runde Wasser','muss Tim umarmen. Unangenehm!','darf bestimmen, wer die Runde zahlt','erzählt die peinlichste Geschichte des Jahres','trinkt den nächsten Schluck mit links'];
 
 /* ---------- DATEN (später durch Firebase/Supabase ersetzen) ---------- */
 const KEY='kiez-state-v1',MEKEY='kiez-me';
@@ -357,7 +357,7 @@ const DB={
   setMe(id){try{localStorage.setItem(MEKEY,id)}catch(e){}}
 };
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const fresh=()=>({akt:0,done:{},gim:{},meter:{},beers:Object.fromEntries(CREW.map(c=>[c.id,0])),stopBeers:{},unang:0,unangLog:{},bingo:shuffle(BINGO),bingoOn:[]});
+const fresh=()=>({akt:0,done:{},gim:{},meter:{},beers:Object.fromEntries(CREW.map(c=>[c.id,0])),stopBeers:{},unang:0,unangLog:{},bingo:shuffle(BINGO).slice(0,16),bingoOn:[]});
 let S=Object.assign(fresh(),DB.load()||{});
 for(const c of CREW) if(S.beers[c.id]==null) S.beers[c.id]=0;
 let ME=DB.getMe();
@@ -410,7 +410,7 @@ $('werGrid').innerHTML=CREW.map(c=>`<button data-id="${c.id}"><b>${esc(c.name)}<
 $('werGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ME=b.dataset.id;DB.setMe(ME);$('wer').classList.add('hidden');renderAll();if(!introSeen())showIntro();else toast(`Glück auf, ${byId[ME].kurz}!`)});
 $('meBtn').addEventListener('click',()=>$('wer').classList.remove('hidden'));
 const greet=()=>{const c=byId[ME];if(!c)return;$('meBtn').textContent=c.kurz;
-  const g={tim:'Guide-Modus an. Deine Texte sind aufgeklappt.',kai:'Bierbeauftragter im Dienst.',moritz:'Joel hat dich im Blick.',joel:'Heute frei. Angeblich.',raphi:'Ausweis griffbereit?',linus:'Maggi eingepackt?',lennart:'Heute schon was Gutes getan?',kruse:'Umarmungen bereithalten.',deiters:'Bart gekämmt, Kapitän?',alex:'Das Fundament steht.'};
+  const g={tim:'Guide-Modus an. Deine Texte sind aufgeklappt.',kai:'Bierbeauftragter im Dienst.',moritz:'Joel hat dich im Blick. Lea Bescheid gesagt?',joel:'Heute frei. Angeblich.',raphi:'Ausweis griffbereit, Rookie? Heute ist Grundausbildung.',linus:'Maggi eingepackt?',lennart:'Heute schon was Gutes getan?',kruse:'Ehering sitzt? Dann Umarmungen bereithalten.',deiters:'Bart gekämmt, Opa?',alex:'Das Fundament steht. Kollegah auf den Ohren?'};
   $('hallo').textContent=`Glück auf, ${c.kurz}. ${g[c.id]||''}`};
 
 /* ---------- INTRO ---------- */
@@ -509,7 +509,7 @@ function renderBingo(){const w=new Set(bingoWins().flat());
   $('bingo').innerHTML=S.bingo.map((t,i)=>`<button class="${S.bingoOn.includes(i)?'an':''} ${w.has(i)?'win':''}" data-i="${i}" aria-pressed="${S.bingoOn.includes(i)}">${esc(t)}</button>`).join('')}
 $('bingo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,before=bingoWins().length;
   S.bingoOn=S.bingoOn.includes(i)?S.bingoOn.filter(x=>x!==i):[...S.bingoOn,i];sync('bingoOn');renderBingo();if(bingoWins().length>before)toast('BINGO! Der Rest zahlt die Kurzen.',3500)});
-$('bingoReset').onclick=()=>{S.bingo=shuffle(BINGO);S.bingoOn=[];sync('bingo','bingoOn');renderBingo()};
+$('bingoReset').onclick=()=>{S.bingo=shuffle(BINGO).slice(0,16);S.bingoOn=[];sync('bingo','bingoOn');renderBingo()};
 
 /* ---------- CREW ---------- */
 function renderCrew(){$('crew').innerHTML=CREW.map(c=>`<article class="${c.id===ME?'ich':''}"><div class="av">${ini(c.name)}</div><div><h3>${esc(c.name)}</h3><div class="rolle">${esc(c.rolle)}</div><div class="muted">${esc(c.info)}</div><div class="links" style="margin-top:8px">${c.id===ME?'<span class="tag" style="background:var(--rot);color:#fff">Das bist du</span>':`<button class="btn2" data-me="${c.id}">Das bin ich</button>`}</div></div></article>`).join('')}
