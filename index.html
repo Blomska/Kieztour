@@ -96,7 +96,7 @@ nav button[aria-selected=true]{color:#fff;box-shadow:inset 0 4px 0 var(--akz)}
         <li><b>Tour:</b> Oben steht, wo wir gerade sind. Bei jedem Stopp findest du Tims Text, das Gimmick und eine Foto-Challenge. Weiterschalten macht nur Tim, bei dir springt es automatisch mit.</li>
         <li><b>Unangenehm-Zähler:</b> Wenn Tim etwas unangenehm ist, drück den roten Knopf. Alle sehen den Stand live.</li>
         <li><b>Karte:</b> Die Route in Google Maps und wo du gerade bist.</li>
-        <li><b>Fotos:</b> Foto zur Challenge hochladen, alle sehen es sofort. Foto antippen, dann „Teilen“ und Instagram wählen, um es bei @truemmertours1904 zu posten.</li>
+        <li><b>Fotos:</b> Foto zur Challenge hochladen, alle sehen es sofort. Alex ist Insta-Admin und postet die besten Fotos auf @truemmertours1904.</li>
         <li><b>Spiele:</b> Kiez-Glücksrad und Kiez-Bingo.</li>
         <li><b>Crew:</b> Alle Jungs mit ihren Rollen. Hier kannst du auch ändern, wer du bist.</li>
       </ul>
@@ -224,7 +224,7 @@ select{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:2p
 <main class="wrap hidden" id="tab-fotos">
   <div class="card">
     <h3 class="cond" style="font-size:26px;color:var(--tief)">Foto-Challenge</h3>
-    <p class="muted" style="margin:4px 0 10px">Jeder Stopp hat einen Foto-Auftrag. Alle Fotos landen hier für die ganze Trümmertruppe. Einzelnes Foto antippen, dann „Teilen“ und Instagram wählen.</p>
+    <p class="muted" style="margin:4px 0 10px">Jeder Stopp hat einen Foto-Auftrag. Alle Fotos landen hier für die ganze Trümmertruppe. <span id="fHint"></span></p>
     <select id="fSel" aria-label="Stopp für das Foto"></select>
     <div class="gim" id="fTask"></div>
     <div class="links"><label class="uplbl" for="fIn">Foto hochladen</label><a id="insta" class="hidden" target="_blank" rel="noopener">@truemmertours1904 auf Instagram</a></div>
@@ -303,7 +303,7 @@ const CREW=[
  {id:'moritz',name:'Moritz Göldner',kurz:'Moritz',rolle:'Stammkunde der Davidwache',info:'Wird gern verhaftet und kennt Handschellen aus der Praxis.'},
  {id:'linus',name:'Linus Göldner',kurz:'Linus',rolle:'Der Maggi-Mann',info:'Maggi auf alles. Würzt notfalls auch den Glühwein nach.'},
  {id:'deiters',name:'Deiters',kurz:'Deiters',rolle:'Bart-Kapitän',info:'Langer Bart. Sieht als Einziger aus, als hätte er wirklich mal auf einem Kutter angeheuert.'},
- {id:'alex',name:'Alex Erdmann',kurz:'Alex',rolle:'Schwergewicht',info:'Schwergewichtsklasse und Fundament der Gruppe. Wenn Alex steht, steht die Truppe.'},
+ {id:'alex',name:'Alex Erdmann',kurz:'Alex',rolle:'Schwergewicht · Insta-Admin',info:'Schwergewichtsklasse und Fundament der Gruppe. Postet die besten Fotos auf @truemmertours1904.'},
  {id:'raphi',name:'Raphi',kurz:'Raphi',rolle:'Taschenformat',info:'Total klein. Wird als Erster nach dem Ausweis gefragt und als Letzter im Gedränge gefunden.'}
 ];
 const byId=Object.fromEntries(CREW.map(c=>[c.id,c]));
@@ -375,7 +375,7 @@ const FIREBASE_CONFIG={
   appId:"1:82521173978:web:a024334b23542ad01e9ae3"
 };    // Firebase-Config-Objekt einfügen, dann läuft alles live für alle
 const ROOM='kieztour-2026-12-12';
-const INSTA='truemmertours1904';               // Instagram-Name ohne @, z.B. 'kieztour_jungs'
+const INSTA='truemmertours1904';const INSTA_ADMIN='alex';               // Instagram-Name ohne @, z.B. 'kieztour_jungs'
 const START=new Date('2026-12-12T14:30:00+01:00');
 /* ========================================= */
 
@@ -471,7 +471,10 @@ const FSTOPS=STOPS.map((s,i)=>i).filter(i=>STOPS[i].foto);
 $('fSel').innerHTML=FSTOPS.map(i=>`<option value="${i}">${i+1}. ${esc(STOPS[i].n)}</option>`).join('');
 const setFTask=()=>{$('fSel').value=FSTOP;$('fTask').innerHTML=`<b class="cond">Auftrag</b>${esc(STOPS[FSTOP]?.foto||'Freies Foto')}`};
 $('fSel').onchange=e=>{FSTOP=+e.target.value;setFTask()};
-if(INSTA){$('insta').href='https://www.instagram.com/'+encodeURIComponent(INSTA)+'/';$('insta').classList.remove('hidden')}
+const isAdmin=()=>ME===INSTA_ADMIN;
+function renderInsta(){$('insta').href='https://www.instagram.com/'+encodeURIComponent(INSTA)+'/';$('insta').classList.toggle('hidden',!(INSTA&&isAdmin()));
+  $('fHint').textContent=isAdmin()?'Alex, du bist Insta-Admin: Foto antippen, „Teilen / Instagram“ und auf @'+INSTA+' posten.':'Alex postet die besten auf @'+INSTA+'.';
+  $('lbShare').classList.toggle('hidden',!isAdmin())}
 function compress(file){return new Promise((ok,err)=>{const img=new Image();img.onload=()=>{const m=1280,sc=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');
   c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);ok(c.toDataURL('image/jpeg',.72))};img.onerror=err;img.src=URL.createObjectURL(file)})}
 $('fIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!ME){$('wer').classList.remove('hidden');return}
@@ -542,10 +545,10 @@ $('locBtn').onclick=()=>{if(!navigator.geolocation){toast('Standort nicht verfü
 function show(t){document.querySelectorAll('main').forEach(m=>m.classList.toggle('hidden',m.id!=='tab-'+t));
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   if(t==='karte'){initMap();setTimeout(()=>map&&map.invalidateSize(),60);if(!$('gFrame').src){setG(S.akt);$('gRoute').src=routeSrc()}}
-  if(t==='crew')renderCrew();if(t==='fotos'){setFTask();renderGal()}window.scrollTo(0,0)}
+  if(t==='crew')renderCrew();if(t==='fotos'){setFTask();renderInsta();renderGal()}window.scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
 
-function renderAll(){greet();$('resetCard').classList.toggle('hidden',!chef());renderTour();renderBier();renderBingo();renderCrew()}
+function renderAll(){greet();renderInsta();$('resetCard').classList.toggle('hidden',!chef());renderTour();renderBier();renderBingo();renderCrew()}
 if(!ME||!byId[ME])$('wer').classList.remove('hidden');else if(!introSeen())showIntro();
 renderAll();
 initFirebase();
