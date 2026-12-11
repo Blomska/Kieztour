@@ -33,7 +33,7 @@ header .sub{font-size:14px;opacity:.85}
 .me{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:0 14px;font-size:14px;white-space:nowrap}
 
 /* Tabs unten */
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--tief);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:1000}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--tief);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:1000}
 nav button{background:none;color:#b9cdea;border-radius:0;min-height:62px;font-family:"Barlow Condensed";font-size:17px;letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav button svg{width:22px;height:22px}
 nav button[aria-selected=true]{color:#fff;box-shadow:inset 0 4px 0 var(--akz)}
@@ -92,6 +92,12 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--blau)
 </style>
 <main class="wrap" id="tab-tour">
   <section class="hero" id="hero"></section>
+  <section class="card" style="background:var(--rot);color:#fff;text-align:center">
+    <div class="cond" style="font-size:22px">Tim-Unangenehm-Zähler</div>
+    <div class="cond" id="unN" style="font-size:80px;font-weight:800;line-height:1;margin:4px 0">0</div>
+    <button id="unBtn" style="background:#fff;color:var(--rot);font:800 22px 'Barlow Condensed',sans-serif;width:100%;min-height:56px">Das war Tim unangenehm!</button>
+    <div id="unLog" style="font-size:14px;margin-top:10px;opacity:.92"></div>
+  </section>
   <section class="card hidden" id="timPrep" style="border-top:8px solid var(--blau)">
     <h2 class="cond" style="font-size:30px;color:var(--tief)">Tims Vorbereitung</h2>
     <p style="margin:6px 0">Moin Tim, diesen Bereich siehst nur du. Die anderen bekommen den Link erst morgen, du hast also heute Zeit, alles in Ruhe durchzugehen.</p>
@@ -111,6 +117,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--blau)
       <li>Fester Sammelpunkt, falls einer verloren geht: vor der Davidwache.</li>
       <li>An Bartüren teilst du die Truppe in zwei Fünfergruppen, große Männergruppen werden gern abgewiesen.</li>
       <li>Herbertstraße: nur von außen zeigen, keine Fotos, weitergehen.</li>
+      <li>Achte auf die Foto-Challenge an jedem Stopp, einer lädt das Foto hoch.</li>
       <li>An jedem Stopp: erst dein Text, dann das Gimmick, dann „Abgehakt, weiter“. Den Knopf drückst nur du, dann springt die Tour bei allen mit.</li>
       <li>Wenn du heute was ausprobierst (Bingo, Häkchen), drück danach unter Crew „Alles zurücksetzen“.</li>
     </ul></div></details>
@@ -144,6 +151,34 @@ select{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:2p
     <div class="links"><a id="gNav" target="_blank" rel="noopener">Zu Fuß hierhin navigieren</a></div>
   </div>
 </main>
+
+<!-- FOTOS -->
+<style>
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:14px 0}
+.gal button{padding:0;border-radius:8px;overflow:hidden;aspect-ratio:1;background:#cfdcec;min-height:0;position:relative}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal span{position:absolute;left:4px;bottom:4px;background:rgba(0,40,90,.85);color:#fff;font-size:11px;padding:1px 6px;border-radius:6px;font-weight:600}
+#lb{position:fixed;inset:0;background:rgba(0,16,40,.95);z-index:2500;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+#lb img{flex:1;min-height:0;width:100%;object-fit:contain}
+#lb .cap{color:#fff;text-align:center;margin:8px 0;font-weight:600}
+#lb .links{justify-content:center}
+.uplbl{display:inline-flex;align-items:center;justify-content:center;background:var(--blau);color:#fff;border-radius:12px;min-height:48px;padding:0 18px;font-weight:700;cursor:pointer}
+</style>
+<main class="wrap hidden" id="tab-fotos">
+  <div class="card">
+    <h3 class="cond" style="font-size:26px;color:var(--tief)">Foto-Challenge</h3>
+    <p class="muted" style="margin:4px 0 10px">Jeder Stopp hat einen Foto-Auftrag. Alle Fotos landen hier für die ganze Crew. Einzelnes Foto antippen, dann „Teilen“ und Instagram wählen.</p>
+    <select id="fSel" aria-label="Stopp für das Foto"></select>
+    <div class="gim" id="fTask"></div>
+    <div class="links"><label class="uplbl" for="fIn">Foto hochladen</label><a id="insta" class="hidden" target="_blank" rel="noopener">Zu unserem Instagram</a></div>
+    <input type="file" id="fIn" accept="image/*" hidden>
+    <div class="muted" id="fStat" style="margin-top:6px"></div>
+  </div>
+  <div class="gal" id="gal"></div>
+  <p class="muted" id="galLeer">Noch keine Fotos. Fremde Leute bitte nicht fotografieren, an der Herbertstraße gar nichts.</p>
+</main>
+<div id="lb" class="hidden"><img id="lbImg" alt=""><div class="cap" id="lbCap"></div>
+  <div class="links"><button class="btn" id="lbShare" style="background:#fff;color:var(--blau)">Teilen / Instagram</button><button class="btn2" id="lbSave">Speichern</button><button class="btn2 hidden" id="lbDel" style="color:var(--rot);border-color:var(--rot)">Löschen</button><button class="btn2" id="lbX">Schließen</button></div></div>
 
 <!-- SPIELE -->
 <style>
@@ -188,6 +223,7 @@ select{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:2p
 <nav role="tablist" id="nav">
   <button role="tab" data-t="tour" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V5l5-2 6 2 5-2v15l-5 2-6-2-5 2z"/><path d="M9 3v15M15 5v15"/></svg>Tour</button>
   <button role="tab" data-t="karte" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Karte</button>
+  <button role="tab" data-t="fotos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Fotos</button>
   <button role="tab" data-t="spiele" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>Spiele</button>
   <button role="tab" data-t="crew" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 5"/></svg>Crew</button>
 </nav>
@@ -214,37 +250,37 @@ const byId=Object.fromEntries(CREW.map(c=>[c.id,c]));
 
 /* ---------- STOPPS ---------- */
 const STOPS=[
- {t:'14:30',n:'Landungsbrücken',q:'St. Pauli Landungsbrücken, Hamburg',ll:[53.5458,9.9690],k:'Treffpunkt am Hafen, erstes Bier am Wasser.',
+ {t:'14:30',n:'Landungsbrücken',foto:'Gruppenfoto mit dem Hafen im Rücken.',q:'St. Pauli Landungsbrücken, Hamburg',ll:[53.5458,9.9690],k:'Treffpunkt am Hafen, erstes Bier am Wasser.',
   g:'Willkommen, Männer. Hier legen seit über 100 Jahren die Schiffe an. Ab jetzt gilt: Wer zurückfällt, zahlt die nächste Runde.',
   gim:{t:'Anstoß',x:'Gruppenfoto mit Hafen im Rücken. Kai ruft „Glück auf, Männer!“ und eröffnet mit dem ersten Schluck offiziell den Abend.'}},
- {t:'14:50',n:'Alter Elbtunnel',q:'Alter Elbtunnel, Hamburg',ll:[53.5455,9.9662],k:'Zu Fuß unter der Elbe durch, drüben Skyline-Blick.',
+ {t:'14:50',n:'Alter Elbtunnel',foto:'Alle zehn in der Tunnelröhre, Raphi vorne.',q:'Alter Elbtunnel, Hamburg',ll:[53.5455,9.9662],k:'Zu Fuß unter der Elbe durch, drüben Skyline-Blick.',
   g:'Eröffnet 1911, rund 24 Meter unter der Elbe, gut 400 Meter lang. Autos fahren bis heute mit Fahrstühlen runter. Von der anderen Seite gibt\'s den besten Blick auf Hafen und Elbphilharmonie.',
   gim:{t:'Tunnel-Echo',x:'In der Röhre einmal gemeinsam „Glück auf!“ brüllen. Raphi läuft vorne, damit er nicht verloren geht.'}},
- {t:'15:45',n:'Davidwache',q:'Davidwache, Hamburg',ll:[53.5497,9.9604],k:'Die berühmteste Polizeiwache Deutschlands.',
+ {t:'15:45',n:'Davidwache',foto:'Joel nimmt Moritz vor der Wache fest.',q:'Davidwache, Hamburg',ll:[53.5497,9.9604],k:'Die berühmteste Polizeiwache Deutschlands.',
   g:'Das bekannteste Polizeirevier Deutschlands und Kulisse unzähliger Krimis. Das Revier ist winzig, hat aber eins der höchsten Einsatzaufkommen im Land.',
   gim:{t:'Die Festnahme',x:'Joel nimmt Moritz vor der Wache fürs Foto fest. Moritz muss nicht rein, er kennt sich da ja aus. Echte Beamte bitte in Ruhe lassen.'}},
  {t:'16:00',n:'Herbertstraße',q:'Herbertstraße, Hamburg',ll:[53.5490,9.9585],k:'Nur kurz vors Tor, keine Fotos.',
   g:'Die Sichtblenden an beiden Enden gibt es seit der NS-Zeit. Frauen und Jugendliche sollen nicht rein, Fotos sind tabu. Wir zeigen sie nur von außen und gehen weiter.',
   gim:{t:'Unangenehm-O-Meter',x:'Tim erklärt die Straße, ohne rot zu werden. Die Crew bewertet, wie unangenehm ihm das war.',meter:true}},
- {t:'16:15',n:'Santa Pauli',q:'Spielbudenplatz, Hamburg',ll:[53.5500,9.9640],k:'Kiez-Weihnachtsmarkt am Spielbudenplatz, Glühwein und Essen.',
+ {t:'16:15',n:'Santa Pauli',foto:'Prost mit dem selbstgemixten Glühwein.',q:'Spielbudenplatz, Hamburg',ll:[53.5500,9.9640],k:'Kiez-Weihnachtsmarkt am Spielbudenplatz, Glühwein und Essen.',
   g:'„Hamburgs geilster Weihnachtsmarkt“, noch bis 23. Dezember. In der Glühweinapotheke mixt man sich seinen eigenen Glühwein, abends gibt\'s Showbühne und Stripzelt.',
   gim:{t:'Glühwein-Apotheke',x:'Jeder mixt sich seinen Glühwein. Linus kürt als Maggi-Mann den Becher, der am ehesten noch Würze vertragen könnte. Danach holt sich Kruse eine Gruppenumarmung.'}},
- {t:'18:00',n:'Reeperbahn',q:'Reeperbahn, Hamburg',ll:[53.5498,9.9575],k:'Die Meile einmal komplett ablaufen.',
+ {t:'18:00',n:'Reeperbahn',foto:'Tim von hinten, Oberschenkel im Fokus.',q:'Reeperbahn, Hamburg',ll:[53.5498,9.9575],k:'Die Meile einmal komplett ablaufen.',
   g:'Der Name kommt von den Reepschlägern, also Seilmachern. Für ihre Taue brauchten sie eine lange, gerade Bahn. Heute ist die Reeperbahn rund 930 Meter lang.',
   gim:{t:'Schenkel-Tempo',x:'Tim gibt mit seinen Oberschenkeln das Tempo vor. Wer zurückfällt, muss das Glücksrad drehen.',rad:true}},
- {t:'18:15',n:'Beatles-Platz & Große Freiheit',q:'Beatles-Platz, Hamburg',ll:[53.5504,9.9563],k:'Wo die Beatles groß wurden: Indra, Kaiserkeller.',
+ {t:'18:15',n:'Beatles-Platz & Große Freiheit',foto:'Die Fab Four in den Stahlsilhouetten.',q:'Beatles-Platz, Hamburg',ll:[53.5504,9.9563],k:'Wo die Beatles groß wurden: Indra, Kaiserkeller.',
   g:'Die Beatles kamen 1960 als unbekannte Band hierher und spielten im Indra und im Kaiserkeller teils acht Stunden pro Nacht. Der Name Große Freiheit stammt aus der dänischen Zeit Altonas, als hier Religions- und Gewerbefreiheit galt.',
   gim:{t:'Fab Four',x:'Vier Mann stellen sich in die Stahlsilhouetten auf dem Platz. Deiters ist mit Bart automatisch der Spät-Beatle.'}},
- {t:'19:00',n:'Hans-Albers-Platz',q:'Hans-Albers-Platz, Hamburg',ll:[53.5490,9.9567],k:'Statue, Kneipen ringsum, erster Bar-Stopp.',
+ {t:'19:00',n:'Hans-Albers-Platz',foto:'Die ganze Truppe mit Hans Albers.',q:'Hans-Albers-Platz, Hamburg',ll:[53.5490,9.9567],k:'Statue, Kneipen ringsum, erster Bar-Stopp.',
   g:'Hans Albers war der Hamburger Volksschauspieler und Sänger schlechthin, sein bekanntester Song heißt „Auf der Reeperbahn nachts um halb eins“. Die Statue stammt von Jörg Immendorff.',
   gim:{t:'Shanty-Pflicht',x:'Glücksrad drehen: Wer getroffen wird, stimmt einen Seemanns-Shanty an. Deiters dirigiert als Bart-Kapitän, alle singen mit.',rad:true}},
- {t:'20:00',n:'Zur Ritze',q:'Zur Ritze, Reeperbahn 140, Hamburg',ll:[53.5505,9.9545],k:'Kultkneipe mit Boxring im Keller.',
+ {t:'20:00',n:'Zur Ritze',foto:'Die Truppe vor den gemalten Beinen am Eingang.',q:'Zur Ritze, Reeperbahn 140, Hamburg',ll:[53.5505,9.9545],k:'Kultkneipe mit Boxring im Keller.',
   g:'Rein geht\'s durch die berühmten gemalten Beine. Im Keller steht ein echter Boxring, in dem schon Profiboxer trainiert haben.',
   gim:{t:'Kampf des Jahrhunderts',x:'Schwergewicht Alex gegen Taschenformat Raphi: Kampfposen-Foto, nur Posen! Kruse ist Ringrichter-Teddy, Joel sichert den Ring.'}},
- {t:'21:30',n:'Silbersack',q:'Zum Silbersack, Hamburg',ll:[53.5484,9.9560],k:'Kult-Kaschemme, Absacker Nummer eins.',
+ {t:'21:30',n:'Silbersack',foto:'Beweisfoto: Lennart spendiert.',q:'Zum Silbersack, Hamburg',ll:[53.5484,9.9560],k:'Kult-Kaschemme, Absacker Nummer eins.',
   g:'Eine der ältesten Kiezkneipen, Jukebox, gemischtes Publikum, keine Show. Genau so muss St. Pauli.',
   gim:{t:'Caritas-Runde',x:'Lennart, ganz Caritas, spendiert dem, der heute am meisten durchgemacht hat, ein Bier. Wer das ist, entscheidet Tim.'}},
- {t:'Open End',n:'Elbschlosskeller',q:'Elbschlosskeller, Hamburg',ll:[53.5517,9.9540],k:'Rund um die Uhr offen, nur kurz und nur als letzter Stopp.',
+ {t:'Open End',n:'Elbschlosskeller',foto:'Letztes Gruppenfoto. Sind alle zehn drauf?',q:'Elbschlosskeller, Hamburg',ll:[53.5517,9.9540],k:'Rund um die Uhr offen, nur kurz und nur als letzter Stopp.',
   g:'Hat rund um die Uhr geöffnet und gilt als härteste Kneipe Hamburgs. Wir trinken einen, schauen uns das an und gehen gemeinsam.',
   gim:{t:'Letzter Mann steht',x:'Die Crew wählt per Handzeichen den Mann des Abends. Danach zählt Tim durch, ob alle zehn noch da sind.'}}
 ];
@@ -261,7 +297,7 @@ const DB={
   setMe(id){try{localStorage.setItem(MEKEY,id)}catch(e){}}
 };
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const fresh=()=>({akt:0,done:{},gim:{},meter:{},beers:Object.fromEntries(CREW.map(c=>[c.id,0])),stopBeers:{},bingo:shuffle(BINGO),bingoOn:[]});
+const fresh=()=>({akt:0,done:{},gim:{},meter:{},beers:Object.fromEntries(CREW.map(c=>[c.id,0])),stopBeers:{},unang:0,unangLog:{},bingo:shuffle(BINGO),bingoOn:[]});
 let S=Object.assign(fresh(),DB.load()||{});
 for(const c of CREW) if(S.beers[c.id]==null) S.beers[c.id]=0;
 let ME=DB.getMe();
@@ -279,11 +315,12 @@ const FIREBASE_CONFIG={
   appId:"1:82521173978:web:a024334b23542ad01e9ae3"
 };    // Firebase-Config-Objekt einfügen, dann läuft alles live für alle
 const ROOM='kieztour-2026-12-12';
+const INSTA='';               // Instagram-Name ohne @, z.B. 'kieztour_jungs'
 const START=new Date('2026-12-12T14:30:00+01:00');
 /* ========================================= */
 
 let fb=null;
-const SHARED=['akt','done','gim','meter','beers','stopBeers','bingo','bingoOn'];
+const SHARED=['akt','done','gim','meter','beers','stopBeers','bingo','bingoOn','unang','unangLog'];
 const shared=()=>Object.fromEntries(SHARED.map(k=>[k,S[k]]));
 const norm=v=>Array.isArray(v)?Object.fromEntries(v.map((x,i)=>[i,x]).filter(([,x])=>x!=null)):(v||{});
 const arr=v=>v?Object.values(v).filter(x=>x!=null):[];
@@ -291,14 +328,15 @@ function sync(...keys){save();if(fb)for(const k of keys)fb.child(k).set(S[k]??nu
 function bump(path,d){if(fb)fb.child(path).transaction(x=>Math.max(0,(x||0)+d))}
 function applyRemote(v){S.akt=v.akt??0;S.done=norm(v.done);S.gim=norm(v.gim);S.meter=norm(v.meter);
   S.beers=Object.assign(Object.fromEntries(CREW.map(c=>[c.id,0])),v.beers||{});S.stopBeers=norm(v.stopBeers);
-  if(v.bingo)S.bingo=arr(v.bingo);S.bingoOn=arr(v.bingoOn);save()}
+  if(v.bingo)S.bingo=arr(v.bingo);S.bingoOn=arr(v.bingoOn);S.unang=v.unang||0;S.unangLog=v.unangLog||{};save()}
 const loadJs=src=>new Promise((ok,err)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=err;document.head.appendChild(t)});
 async function initFirebase(){if(!FIREBASE_CONFIG)return;
   try{const V='https://www.gstatic.com/firebasejs/10.12.2/';await loadJs(V+'firebase-app-compat.js');await loadJs(V+'firebase-database-compat.js');
-    firebase.initializeApp(FIREBASE_CONFIG);const db=firebase.database();fb=db.ref('rooms/'+ROOM);
+    firebase.initializeApp(FIREBASE_CONFIG);const db=firebase.database();fb=db.ref('rooms/'+ROOM);fotoRef=db.ref('rooms/'+ROOM+'-fotos');
+    fotoRef.limitToLast(300).on('child_added',x=>{FOTOS[x.key]=x.val();fotosChanged()});fotoRef.on('child_removed',x=>{delete FOTOS[x.key];fotosChanged()});
     db.ref('.info/connected').on('value',x=>{$('live').textContent=x.val()?'Live':'Offline';$('live').style.background=x.val()?'#1f9d55':'rgba(255,255,255,.08)'});
     fb.on('value',snap=>{const v=snap.val();if(!v){fb.set(shared());return}applyRemote(v);
-      renderHero();if(document.activeElement?.type!=='range')renderStops();renderBier();renderBingo();updMap()});
+      renderHero();renderUnang();if(document.activeElement?.type!=='range')renderStops();renderBier();renderBingo();updMap()});
   }catch(e){toast('Datenbank nicht erreichbar, läuft lokal weiter')}}
 const CHEF=['tim','kai'];const chef=()=>CHEF.includes(ME);
 let TIMREAD={};try{TIMREAD=JSON.parse(localStorage.getItem('kiez-tim-read'))||{}}catch(e){}
@@ -332,6 +370,7 @@ function renderStops(){const guide=ME==='tim';
     ${gk.meter?`<div class="meter"><input type="range" min="1" max="10" value="${m}" data-meter="${i}" aria-label="Unangenehm-Wert"><output id="mo${i}">${m}</output></div>`:''}
     ${gk.rad?`<div class="links"><button class="btn" data-go="spiele">Zum Glücksrad</button></div>`:''}
     <label><input type="checkbox" data-gim="${i}" ${S.gim[i]?'checked':''}> Erledigt</label></div>
+   ${s.foto?`<div class="gim" style="border-left-color:var(--akz)"><b class="cond">Foto-Challenge</b>${esc(s.foto)}<div class="links"><button class="btn" data-foto="${i}">Foto hochladen</button><span class="tag" id="fc${i}">${fotoCount(i)} Fotos</span></div></div>`:''}
    <div class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.q)}&travelmode=walking" target="_blank" rel="noopener">Hinlaufen</a>${chef()?`<button class="btn2" data-hier="${i}">Wir sind hier</button>`:''}</div>
   </div></article>`}).join('')}
 $('stops').addEventListener('change',e=>{const g=e.target.dataset.gim;const rd=e.target.dataset.read;if(rd!=null){TIMREAD[rd]=e.target.checked;try{localStorage.setItem('kiez-tim-read',JSON.stringify(TIMREAD))}catch(x){}renderPrep()}
@@ -339,14 +378,54 @@ $('stops').addEventListener('change',e=>{const g=e.target.dataset.gim;const rd=e
 $('stops').addEventListener('input',e=>{const m=e.target.dataset.meter;if(m!=null){S.meter[m]=+e.target.value;$('mo'+m).textContent=e.target.value;sync('meter')}});
 $('stops').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go)show(b.dataset.go);
+  if(b.dataset.foto!=null){FSTOP=+b.dataset.foto;$('fIn').click()}
   if(b.dataset.hier!=null){S.akt=+b.dataset.hier;sync('akt');renderTour();renderBier();updMap();window.scrollTo({top:0,behavior:'smooth'})}});
 function renderPrep(){const tim=ME==='tim';$('timPrep').classList.toggle('hidden',!tim);if(!tim)return;
   const n=STOPS.filter((_,i)=>TIMREAD[i]).length;$('timBar').style.width=n/STOPS.length*100+'%';
   $('timStand').textContent=n===STOPS.length?'Alles sitzt. Du bist bereit, Guide.':`${n} von ${STOPS.length} Stopps sitzen.`}
-function renderTour(){renderHero();renderPrep();renderStops()}
+function renderTour(){renderHero();renderUnang();renderPrep();renderStops()}
 setInterval(()=>{if(Date.now()<START.getTime()+60000)renderHero()},60000);
 
 const renderBier=()=>{};
+/* ---------- UNANGENEHM ---------- */
+let unCool=0;
+function renderUnang(){$('unN').textContent=S.unang||0;$('unBtn').textContent=ME==='tim'?'Mir war\'s unangenehm':'Das war Tim unangenehm!';
+  const L=Object.values(S.unangLog||{}).sort((a,b)=>b.t-a.t).slice(0,3);
+  $('unLog').textContent=L.length?L.map(x=>`${byId[x.who]?.kurz||'?'} · ${new Date(x.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} · ${STOPS[x.stop]?.n||''}`).join('  |  '):'Noch hält Tim sich tapfer.'}
+$('unBtn').onclick=()=>{if(!ME){$('wer').classList.remove('hidden');return}if(Date.now()-unCool<8000){toast('Langsam, einmal reicht pro Moment');return}unCool=Date.now();
+  const e={who:ME,stop:S.akt,t:Date.now()};S.unang=(S.unang||0)+1;S.unangLog[e.t]=e;save();
+  if(fb){bump('unang',1);fb.child('unangLog').push(e)}renderUnang();
+  const n=S.unang;toast(n%10===0?`${n}x unangenehm! Tim, Runde ist fällig.`:'Vermerkt. Armer Tim.')};
+
+/* ---------- FOTOS ---------- */
+let fotoRef=null,FSTOP=0,LB=null;const FOTOS={};
+const fotoCount=i=>Object.values(FOTOS).filter(f=>f.stop===i).length;
+const FSTOPS=STOPS.map((s,i)=>i).filter(i=>STOPS[i].foto);
+$('fSel').innerHTML=FSTOPS.map(i=>`<option value="${i}">${i+1}. ${esc(STOPS[i].n)}</option>`).join('');
+const setFTask=()=>{$('fSel').value=FSTOP;$('fTask').innerHTML=`<b class="cond">Auftrag</b>${esc(STOPS[FSTOP]?.foto||'Freies Foto')}`};
+$('fSel').onchange=e=>{FSTOP=+e.target.value;setFTask()};
+if(INSTA){$('insta').href='https://www.instagram.com/'+encodeURIComponent(INSTA)+'/';$('insta').classList.remove('hidden')}
+function compress(file){return new Promise((ok,err)=>{const img=new Image();img.onload=()=>{const m=1280,sc=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);ok(c.toDataURL('image/jpeg',.72))};img.onerror=err;img.src=URL.createObjectURL(file)})}
+$('fIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!ME){$('wer').classList.remove('hidden');return}
+  $('fStat').textContent='Foto wird hochgeladen…';toast('Foto wird hochgeladen…');
+  try{const img=await compress(f),d={who:ME,stop:FSTOP,t:Date.now(),img};
+    if(fotoRef)await fotoRef.push(d);else{FOTOS['l'+d.t]=d;fotosChanged()}
+    $('fStat').textContent='';toast(`Foto für ${STOPS[FSTOP].n} ist drin!`)}catch(x){$('fStat').textContent='Hochladen hat nicht geklappt, nochmal versuchen.';toast('Upload fehlgeschlagen')}});
+function fotosChanged(){clearTimeout(fotosChanged.h);fotosChanged.h=setTimeout(()=>{renderGal();FSTOPS.forEach(i=>{const t=$('fc'+i);if(t)t.textContent=fotoCount(i)+' Fotos'})},150)}
+function renderGal(){const L=Object.entries(FOTOS).sort((a,b)=>b[1].t-a[1].t);$('galLeer').classList.toggle('hidden',L.length>0);
+  $('gal').innerHTML=L.map(([k,f])=>`<button data-k="${esc(k)}" aria-label="Foto ansehen"><img src="${esc(f.img)}" alt="" loading="lazy"><span>${esc(byId[f.who]?.kurz||'?')}</span></button>`).join('')}
+$('gal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;LB=b.dataset.k;const f=FOTOS[LB];if(!f)return;
+  $('lbImg').src=f.img;$('lbCap').textContent=`${STOPS[f.stop]?.n||''} · ${byId[f.who]?.kurz||'?'} · ${new Date(f.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`;
+  $('lbDel').classList.toggle('hidden',!(f.who===ME||chef()));$('lb').classList.remove('hidden')});
+$('lbX').onclick=()=>$('lb').classList.add('hidden');
+const lbFile=async()=>{const blob=await (await fetch(FOTOS[LB].img)).blob();return new File([blob],`kieztour-${FOTOS[LB].t}.jpg`,{type:'image/jpeg'})};
+const lbSave=()=>{const a=document.createElement('a');a.href=FOTOS[LB].img;a.download=`kieztour-${FOTOS[LB].t}.jpg`;document.body.appendChild(a);a.click();a.remove()};
+$('lbSave').onclick=lbSave;
+$('lbShare').onclick=async()=>{try{const file=await lbFile();if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});else{lbSave();toast('Teilen geht in diesem Browser nicht, Foto wurde gespeichert')}}catch(x){if(x.name!=='AbortError')toast('Teilen hat nicht geklappt')}};
+$('lbDel').onclick=()=>{if(fotoRef&&!LB.startsWith('l'))fotoRef.child(LB).remove();else{delete FOTOS[LB];fotosChanged()}$('lb').classList.add('hidden');toast('Foto gelöscht')};
+setFTask();
+
 /* ---------- SPIELE ---------- */
 let spinning=false;
 $('radBtn').onclick=()=>{if(spinning)return;spinning=true;const ziel=CREW[Math.floor(Math.random()*CREW.length)],auf=AUFGABEN[Math.floor(Math.random()*AUFGABEN.length)];
@@ -394,7 +473,7 @@ $('locBtn').onclick=()=>{if(!navigator.geolocation){toast('Standort nicht verfü
 function show(t){document.querySelectorAll('main').forEach(m=>m.classList.toggle('hidden',m.id!=='tab-'+t));
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   if(t==='karte'){initMap();setTimeout(()=>map&&map.invalidateSize(),60);if(!$('gFrame').src){setG(S.akt);$('gRoute').src=routeSrc()}}
-  if(t==='crew')renderCrew();window.scrollTo(0,0)}
+  if(t==='crew')renderCrew();if(t==='fotos'){setFTask();renderGal()}window.scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
 
 function renderAll(){greet();$('resetCard').classList.toggle('hidden',!chef());renderTour();renderBier();renderBingo();renderCrew()}
