@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#004d9d">
+<title>Kieztour – Glück auf, St. Pauli</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Königsblau & Weiß – Kieztour-App. Daten liegen lokal (localStorage); DB-Adapter unten im Script. */
+:root{--blau:#004d9d;--tief:#00285a;--hell:#eaf1fa;--ink:#0b1b33;--grau:#5b6b82;--akz:#5aa9ff;--ok:#1f9d55;--rot:#d23c3c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;background:var(--hell);color:var(--ink);padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:700}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--akz);outline-offset:2px}
+.btn{background:var(--blau);color:#fff}.btn2{background:#fff;color:var(--blau);border:2px solid var(--blau)}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.card{background:#fff;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 2px 0 #c9d8ec}
+.muted{color:var(--grau);font-size:14px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Kopf mit Trikot-Streifen */
+header{background:var(--blau);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 0;position:relative}
+header .wrap{display:flex;align-items:center;gap:12px;justify-content:space-between;padding-bottom:14px}
+header h1{font-size:30px;font-weight:800;text-transform:none}
+header .sub{font-size:14px;opacity:.85}
+.streifen{height:14px;background:repeating-linear-gradient(90deg,#fff 0 28px,var(--blau) 28px 56px)}
+.me{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:0 14px;font-size:14px;white-space:nowrap}
+
+/* Tabs unten */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--tief);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:1000}
+nav button{background:none;color:#b9cdea;border-radius:0;min-height:62px;font-family:"Barlow Condensed";font-size:17px;letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button svg{width:22px;height:22px}
+nav button[aria-selected=true]{color:#fff;box-shadow:inset 0 4px 0 var(--akz)}
+
+/* Onboarding */
+#wer{position:fixed;inset:0;background:var(--blau);color:#fff;z-index:2000;overflow:auto;padding:calc(28px + env(safe-area-inset-top)) 0 32px}
+#wer h2{font-size:44px;font-weight:800;margin:6px 0 6px}
+#wer .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+#wer .grid button{background:#fff;color:var(--ink);text-align:left;padding:12px 14px;min-height:72px;display:block}
+#wer .grid b{display:block;font-family:"Barlow Condensed";font-size:22px;color:var(--blau)}
+#wer .grid span{font-size:13px;color:var(--grau);font-weight:600}
+</style>
+</head>
+<body>
+
+<div id="wer" class="hidden">
+  <div class="wrap">
+    <div class="streifen" style="border-radius:8px"></div>
+    <h2>Glück auf! Wer bist du?</h2>
+    <p style="margin:0;opacity:.9">Einmal antippen, dein Handy merkt sich das. Ändern kannst du es oben rechts.</p>
+    <div class="grid" id="werGrid"></div>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div><h1>Kieztour St. Pauli</h1><div class="sub" id="hallo">Glück auf, Männer</div></div>
+    <div style="display:flex;gap:6px;align-items:center"><span class="me" id="live" style="display:inline-flex;align-items:center;min-height:32px;background:rgba(255,255,255,.08)">Lokal</span><button class="me" id="meBtn" aria-label="Person wechseln">Wer bin ich?</button></div>
+  </div>
+  <div class="streifen"></div>
+</header>
+
+<!-- TOUR -->
+<style>
+.hero{background:var(--tief);color:#fff;border-radius:18px;padding:18px;margin:14px 0;display:grid;gap:10px}
+.hero .nr{font-family:"Barlow Condensed";font-size:15px;color:var(--akz);font-weight:600}
+.hero h2{font-size:38px;font-weight:800}
+.hero .row{display:flex;gap:8px;flex-wrap:wrap}
+.prog{height:10px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:var(--akz);transition:width .4s}
+.stop{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start}
+.stop .zeit{font-family:"Barlow Condensed";font-weight:800;font-size:20px;color:var(--blau);white-space:nowrap;padding-top:2px}
+.stop h3{font-size:26px;font-weight:800;color:var(--tief)}
+.stop.done h3{color:var(--grau)}
+.stop.akt{outline:3px solid var(--blau)}
+.gim{background:var(--hell);border-left:6px solid var(--blau);border-radius:10px;padding:12px;margin-top:10px}
+.gim b.cond{font-size:20px;color:var(--blau);display:block}
+.gim label{display:flex;gap:10px;align-items:center;margin-top:8px;font-weight:700;min-height:44px}
+.gim input[type=checkbox]{width:24px;height:24px;accent-color:var(--blau)}
+details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--blau);min-height:36px;display:flex;align-items:center}
+.guide{background:#fff8d6;border-radius:10px;padding:12px;margin-top:6px}
+.meter{display:flex;gap:10px;align-items:center;margin-top:8px}.meter input{flex:1;accent-color:var(--rot);height:32px}
+.meter output{font-family:"Barlow Condensed";font-size:28px;font-weight:800;color:var(--rot);width:3ch;text-align:right}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.links a,.links button{font-size:14px;min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;font-weight:700}
+.links a{background:var(--hell);color:var(--blau)}
+.tag{display:inline-block;background:var(--hell);color:var(--blau);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;margin-right:4px}
+</style>
+<main class="wrap" id="tab-tour">
+  <section class="hero" id="hero"></section>
+  <section class="card hidden" id="timPrep" style="border-top:8px solid var(--blau)">
+    <h2 class="cond" style="font-size:30px;color:var(--tief)">Tims Vorbereitung</h2>
+    <p style="margin:6px 0">Moin Tim, diesen Bereich siehst nur du. Die anderen bekommen den Link erst morgen, du hast also heute Zeit, alles in Ruhe durchzugehen.</p>
+    <h3 class="cond" style="font-size:22px;color:var(--blau);margin-top:12px">Deine Aufgabe morgen</h3>
+    <ul style="margin:6px 0 0;padding-left:18px">
+      <li><b>Tourguide:</b> Du führst die Truppe von Stopp zu Stopp. An jedem Stopp liest du deinen Text vor, er steht aufgeklappt bei jedem Stopp.</li>
+      <li><b>Spielführer:</b> Du sagst das Gimmick an, passt auf, dass es auch gemacht wird, und hakst es ab. Du drehst das Glücksrad und dein Urteil ist endgültig.</li>
+      <li><b>Taktgeber:</b> Mit „Abgehakt, weiter“ schaltest du die Tour auf den nächsten Stopp, bei allen gleichzeitig. Mit deinen Oberschenkeln gibst du das Tempo vor.</li>
+      <li><b>Bingo-Schiri:</b> Du entscheidest, ob ein Bingo-Feld wirklich passiert ist.</li>
+      <li><b>Zähler:</b> Vor dem Start und vor dem Heimweg zählst du durch: 10 Mann.</li>
+    </ul>
+    <p style="margin:10px 0 0">Vorbereitung: Lies dir bis morgen die Texte an den Stopps durch und hake „Sitzt“ ab. Ja, vor der Truppe reden ist unangenehm. Du schaffst das trotzdem.</p>
+    <div class="prog" style="background:var(--hell);margin:8px 0"><i id="timBar" style="background:var(--blau)"></i></div>
+    <div class="muted" id="timStand"></div>
+    <details><summary>Briefing für den Guide</summary><div class="guide"><ul style="margin:0;padding-left:18px">
+      <li>Treffpunkt morgen 14:30 an den Landungsbrücken. Vor dem Start zählst du einmal durch: 10 Mann.</li>
+      <li>Fester Sammelpunkt, falls einer verloren geht: vor der Davidwache.</li>
+      <li>An Bartüren teilst du die Truppe in zwei Fünfergruppen, große Männergruppen werden gern abgewiesen.</li>
+      <li>Herbertstraße: nur von außen zeigen, keine Fotos, weitergehen.</li>
+      <li>An jedem Stopp: erst dein Text, dann das Gimmick, dann „Abgehakt, weiter“. Den Knopf drückst nur du, dann springt die Tour bei allen mit.</li>
+      <li>Wenn du heute was ausprobierst (Bier-Counter, Bingo), drück danach unter Crew „Alles zurücksetzen“.</li>
+    </ul></div></details>
+  </section>
+  <div id="stops"></div>
+  <p class="muted">Zeiten sind Richtwerte. Herbertstraße: keine Fotos, nur von außen.</p>
+</main>
+
+<!-- KARTE -->
+<style>
+#map{height:52vh;min-height:320px;border-radius:18px;overflow:hidden;background:#cfdcec}
+.pin{background:var(--blau);color:#fff;border:3px solid #fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font:800 15px "Barlow Condensed";box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.pin.done{background:#8aa1bf}.pin.akt{background:var(--rot);transform:scale(1.2)}
+.gmaps{width:100%;height:300px;border:0;border-radius:14px;margin-top:10px;background:#cfdcec}
+select{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:2px solid var(--blau);padding:0 10px;width:100%;background:#fff;color:var(--ink);font-size:16px}
+</style>
+<main class="wrap hidden" id="tab-karte">
+  <div class="card" id="routeCard">
+    <h3 class="cond" style="font-size:24px;color:var(--tief)">Route zu Fuß</h3>
+    <iframe class="gmaps" id="gRoute" style="height:380px" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Google Maps Route"></iframe>
+  </div>
+  <div class="links" style="margin-top:0">
+    <a id="routeAll" style="background:var(--blau);color:#fff" target="_blank" rel="noopener">Route in Google Maps öffnen</a>
+    <button class="btn2" id="locBtn">Wo bin ich?</button>
+  </div>
+  <div class="card" style="padding:10px"><div id="map"></div><p class="muted" style="margin:8px 4px 0">Live-Karte: Rot = aktueller Stopp, grau = erledigt.</p></div>
+  <div class="card">
+    <h3 class="cond" style="font-size:24px;color:var(--tief)">Einzelner Stopp in Google Maps</h3>
+    <select id="gSel" style="margin-top:10px" aria-label="Stopp wählen"></select>
+    <iframe class="gmaps" id="gFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Google Maps Stopp"></iframe>
+    <div class="links"><a id="gNav" target="_blank" rel="noopener">Zu Fuß hierhin navigieren</a></div>
+  </div>
+</main>
+
+<!-- BIER -->
+<style>
+.big{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--blau);color:#fff;border-radius:18px;padding:18px;margin:14px 0}
+.big .zahl{font:800 clamp(64px,18vw,104px)/.9 "Barlow Condensed"}
+.big button{background:#fff;color:var(--blau);font:800 26px "Barlow Condensed";min-height:88px;min-width:120px;border-radius:16px}
+.big .minus{background:rgba(255,255,255,.15);color:#fff;font-size:18px;min-height:40px;min-width:0;margin-top:8px}
+.rang{display:grid;gap:8px}
+.rz{display:grid;grid-template-columns:26px minmax(0,1fr) 44px 44px 32px;gap:8px;align-items:center}
+.rz .bar{background:var(--hell);border-radius:8px;height:34px;position:relative;overflow:hidden}
+.rz .bar i{position:absolute;inset:0 auto 0 0;background:var(--blau);border-radius:8px;transition:width .3s}
+.rz .bar span{position:relative;padding-left:10px;line-height:34px;font-weight:700;color:#fff;mix-blend-mode:difference;white-space:nowrap}
+.rz button{min-height:40px;padding:0;background:var(--hell);color:var(--blau);font-size:20px}
+.rz .n{font:800 22px "Barlow Condensed";text-align:right;color:var(--tief)}
+.rz.ich .bar{outline:2px solid var(--rot)}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat div{background:#fff;border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font:800 34px "Barlow Condensed";color:var(--blau)}
+</style>
+<main class="wrap hidden" id="tab-bier">
+  <section class="big">
+    <div><div class="muted" style="color:#cfe0f7" id="bierWer">Deine Biere</div><div class="zahl" id="meinBier">0</div><button class="minus" id="bierMinus">− eins zurück</button></div>
+    <button id="bierPlus" aria-label="Ein Bier dazu">+1 Bier</button>
+  </section>
+  <div class="stat"><div><b id="sumBier">0</b><span class="muted">Crew gesamt</span></div><div><b id="leader">–</b><span class="muted">Führt</span></div><div><b id="stopBier">0</b><span class="muted">an diesem Stopp</span></div></div>
+  <div class="card">
+    <h3 class="cond" style="font-size:26px;color:var(--tief)">Strichliste der Crew</h3>
+    <p class="muted" style="margin:4px 0 12px">Auf diesem Handy gezählt. Mit Datenbank sieht später jeder dieselbe Liste.</p>
+    <div class="rang" id="rang"></div>
+  </div>
+</main>
+
+<!-- SPIELE -->
+<style>
+.rad{background:var(--tief);color:#fff;border-radius:18px;padding:18px;text-align:center}
+.rad .name{font:800 clamp(40px,12vw,64px)/1 "Barlow Condensed";min-height:64px;margin:10px 0 4px}
+.rad .auf{font-size:19px;min-height:30px;color:#cfe0f7}
+.rad button{background:#fff;color:var(--blau);font:800 22px "Barlow Condensed";margin-top:12px;min-width:180px}
+.bingo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.bingo button{background:var(--hell);color:var(--ink);font-weight:600;font-size:13px;line-height:1.2;padding:6px;min-height:84px;border-radius:10px}
+.bingo button.an{background:var(--blau);color:#fff}
+.bingo button.win{background:var(--ok)}
+</style>
+<main class="wrap hidden" id="tab-spiele">
+  <section class="rad" style="margin:14px 0">
+    <h2 style="font-size:30px">Kiez-Glücksrad</h2>
+    <div class="name" id="radName">Wer ist dran?</div>
+    <div class="auf" id="radAuf">Drehen und Schicksal annehmen.</div>
+    <button id="radBtn">Drehen</button>
+  </section>
+  <div class="card">
+    <h3 class="cond" style="font-size:26px;color:var(--tief)">Kiez-Bingo</h3>
+    <p class="muted" style="margin:4px 0 12px">Feld antippen, wenn's passiert. Volle Reihe, Spalte oder Diagonale = Bingo, der Rest zahlt eine Runde Kurze.</p>
+    <div class="bingo" id="bingo"></div>
+    <div class="links"><button class="btn2" id="bingoReset">Neu mischen</button></div>
+  </div>
+</main>
+
+<!-- CREW -->
+<style>
+.crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin:14px 0}
+.crew article{background:#fff;border-radius:16px;padding:14px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start}
+.crew .av{width:56px;height:56px;border-radius:50%;background:var(--blau);color:#fff;display:flex;align-items:center;justify-content:center;font:800 24px "Barlow Condensed";border:3px solid #fff;box-shadow:0 0 0 2px var(--blau)}
+.crew h3{font-size:22px;color:var(--tief)}
+.crew .rolle{font-weight:700;color:var(--blau);font-size:14px}
+.crew article.ich{outline:3px solid var(--rot)}
+</style>
+<main class="wrap hidden" id="tab-crew">
+  <div class="crew" id="crew"></div>
+  <div class="card"><b>Daten zurücksetzen</b><p class="muted" style="margin:4px 0 10px">Löscht Biere, Häkchen und Bingo. Mit Datenbank für alle.</p><button class="btn2" id="reset" style="border-color:var(--rot);color:var(--rot)">Alles zurücksetzen</button><div id="resetOk" class="hidden links"><button class="btn" style="background:var(--rot)" id="resetJa">Ja, wirklich löschen</button><button class="btn2" id="resetNein">Abbrechen</button></div></div>
+</main>
+
+<nav role="tablist" id="nav">
+  <button role="tab" data-t="tour" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V5l5-2 6 2 5-2v15l-5 2-6-2-5 2z"/><path d="M9 3v15M15 5v15"/></svg>Tour</button>
+  <button role="tab" data-t="karte" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Karte</button>
+  <button role="tab" data-t="bier" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h11v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M16 10h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M5 8a3 3 0 0 1 3-4 3 3 0 0 1 5 0 3 3 0 0 1 3 4"/></svg>Bier</button>
+  <button role="tab" data-t="spiele" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>Spiele</button>
+  <button role="tab" data-t="crew" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 5"/></svg>Crew</button>
+</nav>
+
+<div id="toast" style="position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tief);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;z-index:3000;max-width:90vw;text-align:center;display:none"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+/* ---------- CREW ---------- */
+const CREW=[
+ {id:'tim',name:'Tim Hane',kurz:'Tim',rolle:'Tourguide · Schenkel des Nordens',info:'Findet eigentlich alles unangenehm, führt euch trotzdem über den Kiez. Brutale Oberschenkel, brutales Tempo.'},
+ {id:'kai',name:'Kai',kurz:'Kai',rolle:'Bierbeauftragter',info:'Trinkt gern Bier, hat den Abend geplant und behält den Counter im Blick.'},
+ {id:'kruse',name:'Kruse',kurz:'Kruse',rolle:'Kuschelbär vom Dienst',info:'Großer Teddybär, sehr süß. Zuständig für Gruppenumarmungen und Moral.'},
+ {id:'lennart',name:'Lennart',kurz:'Lennart',rolle:'Caritas-Beauftragter',info:'Ein bisschen von der Caritas. Kümmert sich um jeden, der zurückfällt.'},
+ {id:'joel',name:'Joel',kurz:'Joel',rolle:'Kiez-Sheriff',info:'Polizist. Hat heute angeblich frei, behält Moritz aber trotzdem im Auge.'},
+ {id:'moritz',name:'Moritz Göldner',kurz:'Moritz',rolle:'Stammkunde der Davidwache',info:'Wird gern verhaftet und kennt Handschellen aus der Praxis.'},
+ {id:'linus',name:'Linus Göldner',kurz:'Linus',rolle:'Der Maggi-Mann',info:'Maggi auf alles. Würzt notfalls auch den Glühwein nach.'},
+ {id:'deiters',name:'Deiters',kurz:'Deiters',rolle:'Bart-Kapitän',info:'Langer Bart. Sieht als Einziger aus, als hätte er wirklich mal auf einem Kutter angeheuert.'},
+ {id:'alex',name:'Alex Erdmann',kurz:'Alex',rolle:'Schwergewicht',info:'Schwergewichtsklasse und Fundament der Gruppe. Wenn Alex steht, steht die Truppe.'},
+ {id:'raphi',name:'Raphi',kurz:'Raphi',rolle:'Taschenformat',info:'Total klein. Wird als Erster nach dem Ausweis gefragt und als Letzter im Gedränge gefunden.'}
+];
+const byId=Object.fromEntries(CREW.map(c=>[c.id,c]));
+
+/* ---------- STOPPS ---------- */
+const STOPS=[
+ {t:'14:30',n:'Landungsbrücken',q:'St. Pauli Landungsbrücken, Hamburg',ll:[53.5458,9.9690],k:'Treffpunkt am Hafen, erstes Bier am Wasser.',
+  g:'Willkommen, Männer. Hier legen seit über 100 Jahren die Schiffe an. Ab jetzt gilt: Wer zurückfällt, zahlt die nächste Runde.',
+  gim:{t:'Anstoß',x:'Gruppenfoto mit Hafen im Rücken. Kai ruft „Glück auf, Männer!“ und eröffnet mit dem ersten Schluck offiziell den Abend.'}},
+ {t:'14:50',n:'Alter Elbtunnel',q:'Alter Elbtunnel, Hamburg',ll:[53.5455,9.9662],k:'Zu Fuß unter der Elbe durch, drüben Skyline-Blick.',
+  g:'Eröffnet 1911, rund 24 Meter unter der Elbe, gut 400 Meter lang. Autos fahren bis heute mit Fahrstühlen runter. Von der anderen Seite gibt\'s den besten Blick auf Hafen und Elbphilharmonie.',
+  gim:{t:'Tunnel-Echo',x:'In der Röhre einmal gemeinsam „Glück auf!“ brüllen. Raphi läuft vorne, damit er nicht verloren geht.'}},
+ {t:'15:45',n:'Davidwache',q:'Davidwache, Hamburg',ll:[53.5497,9.9604],k:'Die berühmteste Polizeiwache Deutschlands.',
+  g:'Das bekannteste Polizeirevier Deutschlands und Kulisse unzähliger Krimis. Das Revier ist winzig, hat aber eins der höchsten Einsatzaufkommen im Land.',
+  gim:{t:'Die Festnahme',x:'Joel nimmt Moritz vor der Wache fürs Foto fest. Moritz muss nicht rein, er kennt sich da ja aus. Echte Beamte bitte in Ruhe lassen.'}},
+ {t:'16:00',n:'Herbertstraße',q:'Herbertstraße, Hamburg',ll:[53.5490,9.9585],k:'Nur kurz vors Tor, keine Fotos.',
+  g:'Die Sichtblenden an beiden Enden gibt es seit der NS-Zeit. Frauen und Jugendliche sollen nicht rein, Fotos sind tabu. Wir zeigen sie nur von außen und gehen weiter.',
+  gim:{t:'Unangenehm-O-Meter',x:'Tim erklärt die Straße, ohne rot zu werden. Die Crew bewertet, wie unangenehm ihm das war.',meter:true}},
+ {t:'16:15',n:'Santa Pauli',q:'Spielbudenplatz, Hamburg',ll:[53.5500,9.9640],k:'Kiez-Weihnachtsmarkt am Spielbudenplatz, Glühwein und Essen.',
+  g:'„Hamburgs geilster Weihnachtsmarkt“, noch bis 23. Dezember. In der Glühweinapotheke mixt man sich seinen eigenen Glühwein, abends gibt\'s Showbühne und Stripzelt.',
+  gim:{t:'Glühwein-Apotheke',x:'Jeder mixt sich seinen Glühwein. Linus kürt als Maggi-Mann den Becher, der am ehesten noch Würze vertragen könnte. Danach holt sich Kruse eine Gruppenumarmung.'}},
+ {t:'18:00',n:'Reeperbahn',q:'Reeperbahn, Hamburg',ll:[53.5498,9.9575],k:'Die Meile einmal komplett ablaufen.',
+  g:'Der Name kommt von den Reepschlägern, also Seilmachern. Für ihre Taue brauchten sie eine lange, gerade Bahn. Heute ist die Reeperbahn rund 930 Meter lang.',
+  gim:{t:'Schenkel-Tempo',x:'Tim gibt mit seinen Oberschenkeln das Tempo vor. Wer zurückfällt, muss das Glücksrad drehen.',rad:true}},
+ {t:'18:15',n:'Beatles-Platz & Große Freiheit',q:'Beatles-Platz, Hamburg',ll:[53.5504,9.9563],k:'Wo die Beatles groß wurden: Indra, Kaiserkeller.',
+  g:'Die Beatles kamen 1960 als unbekannte Band hierher und spielten im Indra und im Kaiserkeller teils acht Stunden pro Nacht. Der Name Große Freiheit stammt aus der dänischen Zeit Altonas, als hier Religions- und Gewerbefreiheit galt.',
+  gim:{t:'Fab Four',x:'Vier Mann stellen sich in die Stahlsilhouetten auf dem Platz. Deiters ist mit Bart automatisch der Spät-Beatle.'}},
+ {t:'19:00',n:'Hans-Albers-Platz',q:'Hans-Albers-Platz, Hamburg',ll:[53.5490,9.9567],k:'Statue, Kneipen ringsum, erster Bar-Stopp.',
+  g:'Hans Albers war der Hamburger Volksschauspieler und Sänger schlechthin, sein bekanntester Song heißt „Auf der Reeperbahn nachts um halb eins“. Die Statue stammt von Jörg Immendorff.',
+  gim:{t:'Shanty-Pflicht',x:'Glücksrad drehen: Wer getroffen wird, stimmt einen Seemanns-Shanty an. Deiters dirigiert als Bart-Kapitän, alle singen mit.',rad:true}},
+ {t:'20:00',n:'Zur Ritze',q:'Zur Ritze, Reeperbahn 140, Hamburg',ll:[53.5505,9.9545],k:'Kultkneipe mit Boxring im Keller.',
+  g:'Rein geht\'s durch die berühmten gemalten Beine. Im Keller steht ein echter Boxring, in dem schon Profiboxer trainiert haben.',
+  gim:{t:'Kampf des Jahrhunderts',x:'Schwergewicht Alex gegen Taschenformat Raphi: Kampfposen-Foto, nur Posen! Kruse ist Ringrichter-Teddy, Joel sichert den Ring.'}},
+ {t:'21:30',n:'Silbersack',q:'Zum Silbersack, Hamburg',ll:[53.5484,9.9560],k:'Kult-Kaschemme, Absacker Nummer eins.',
+  g:'Eine der ältesten Kiezkneipen, Jukebox, gemischtes Publikum, keine Show. Genau so muss St. Pauli.',
+  gim:{t:'Caritas-Runde',x:'Lennart, ganz Caritas, spendiert dem Mann mit den wenigsten Bieren im Counter eins. Wer führt, gibt eine Runde Wasser aus.'}},
+ {t:'Open End',n:'Elbschlosskeller',q:'Elbschlosskeller, Hamburg',ll:[53.5517,9.9540],k:'Rund um die Uhr offen, nur kurz und nur als letzter Stopp.',
+  g:'Hat rund um die Uhr geöffnet und gilt als härteste Kneipe Hamburgs. Wir trinken einen, schauen uns das an und gehen gemeinsam.',
+  gim:{t:'Letzter Mann steht',x:'Kai kürt laut Bier-Counter den Champion des Abends. Danach zählt Tim durch, ob alle zehn noch da sind.'}}
+];
+
+const BINGO=['Tim sagt „unangenehm“','Raphi wird nach dem Ausweis gefragt','Linus will Maggi','Moritz redet mit Polizei','Joel erklärt ungefragt Polizei-Regeln','Kruse umarmt einen Fremden','Jemand kommentiert Deiters\' Bart','Junggesellenabschied gesichtet','St.-Pauli-Totenkopf gesehen','Jemand im Schalke-Trikot','Einer verläuft sich','Lennart zahlt für wen anders','Alex holt Nachschlag','Kai bestellt, bevor er sitzt','Türsteher lässt uns nicht rein','Glücksrad trifft Tim'];
+const AUFGABEN=['zahlt die nächste Runde','stimmt einen Shanty an','hält eine Rede auf Tims Oberschenkel','macht das nächste Gruppenfoto','muss Lennart einen Kurzen spendieren','holt für alle eine Runde Wasser','muss Tim umarmen. Unangenehm!','darf bestimmen, wer die Runde zahlt','erzählt die peinlichste Geschichte des Jahres','trinkt den nächsten Schluck mit links'];
+
+/* ---------- DATEN (später durch Firebase/Supabase ersetzen) ---------- */
+const KEY='kiez-state-v1',MEKEY='kiez-me';
+const DB={
+  load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}},
+  save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}},
+  getMe(){try{return localStorage.getItem(MEKEY)}catch(e){return null}},
+  setMe(id){try{localStorage.setItem(MEKEY,id)}catch(e){}}
+};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fresh=()=>({akt:0,done:{},gim:{},meter:{},beers:Object.fromEntries(CREW.map(c=>[c.id,0])),stopBeers:{},bingo:shuffle(BINGO),bingoOn:[]});
+let S=Object.assign(fresh(),DB.load()||{});
+for(const c of CREW) if(S.beers[c.id]==null) S.beers[c.id]=0;
+let ME=DB.getMe();
+const save=()=>DB.save(S);
+
+/* ===== EINSTELLUNGEN: hier eintragen ===== */
+const GMAPS_KEY='';            // Google Maps Embed API Key (optional, für die echte Fußroute)
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyA_DB7LjzisLyUFQb-Lx66BwCo_0LVK-y0",
+  authDomain:"kiez-tour.firebaseapp.com",
+  databaseURL:"https://kiez-tour-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:"kiez-tour",
+  storageBucket:"kiez-tour.firebasestorage.app",
+  messagingSenderId:"82521173978",
+  appId:"1:82521173978:web:a024334b23542ad01e9ae3"
+};    // Firebase-Config-Objekt einfügen, dann läuft alles live für alle
+const ROOM='kieztour-2026-12-12';
+const START=new Date('2026-12-12T14:30:00+01:00');
+/* ========================================= */
+
+let fb=null;
+const SHARED=['akt','done','gim','meter','beers','stopBeers','bingo','bingoOn'];
+const shared=()=>Object.fromEntries(SHARED.map(k=>[k,S[k]]));
+const norm=v=>Array.isArray(v)?Object.fromEntries(v.map((x,i)=>[i,x]).filter(([,x])=>x!=null)):(v||{});
+const arr=v=>v?Object.values(v).filter(x=>x!=null):[];
+function sync(...keys){save();if(fb)for(const k of keys)fb.child(k).set(S[k]??null)}
+function bump(path,d){if(fb)fb.child(path).transaction(x=>Math.max(0,(x||0)+d))}
+function applyRemote(v){S.akt=v.akt??0;S.done=norm(v.done);S.gim=norm(v.gim);S.meter=norm(v.meter);
+  S.beers=Object.assign(Object.fromEntries(CREW.map(c=>[c.id,0])),v.beers||{});S.stopBeers=norm(v.stopBeers);
+  if(v.bingo)S.bingo=arr(v.bingo);S.bingoOn=arr(v.bingoOn);save()}
+const loadJs=src=>new Promise((ok,err)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=err;document.head.appendChild(t)});
+async function initFirebase(){if(!FIREBASE_CONFIG)return;
+  try{const V='https://www.gstatic.com/firebasejs/10.12.2/';await loadJs(V+'firebase-app-compat.js');await loadJs(V+'firebase-database-compat.js');
+    firebase.initializeApp(FIREBASE_CONFIG);const db=firebase.database();fb=db.ref('rooms/'+ROOM);
+    db.ref('.info/connected').on('value',x=>{$('live').textContent=x.val()?'Live':'Offline';$('live').style.background=x.val()?'#1f9d55':'rgba(255,255,255,.08)'});
+    fb.on('value',snap=>{const v=snap.val();if(!v){fb.set(shared());return}applyRemote(v);
+      renderHero();if(document.activeElement?.type!=='range')renderStops();renderBier();renderBingo();updMap()});
+  }catch(e){toast('Datenbank nicht erreichbar, läuft lokal weiter')}}
+let TIMREAD={};try{TIMREAD=JSON.parse(localStorage.getItem('kiez-tim-read'))||{}}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const toast=(t,ms=2600)=>{const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>el.style.display='none',ms)};
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+
+/* ---------- WER BIN ICH ---------- */
+$('werGrid').innerHTML=CREW.map(c=>`<button data-id="${c.id}"><b>${esc(c.name)}</b><span>${esc(c.rolle)}</span></button>`).join('');
+$('werGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ME=b.dataset.id;DB.setMe(ME);$('wer').classList.add('hidden');renderAll();toast(`Glück auf, ${byId[ME].kurz}!`)});
+$('meBtn').addEventListener('click',()=>$('wer').classList.remove('hidden'));
+const greet=()=>{const c=byId[ME];if(!c)return;$('meBtn').textContent=c.kurz;
+  const g={tim:'Guide-Modus an. Deine Texte sind aufgeklappt.',kai:'Bierbeauftragter im Dienst.',moritz:'Joel hat dich im Blick.',joel:'Heute frei. Angeblich.',raphi:'Ausweis griffbereit?',linus:'Maggi eingepackt?',lennart:'Heute schon was Gutes getan?',kruse:'Umarmungen bereithalten.',deiters:'Bart gekämmt, Kapitän?',alex:'Das Fundament steht.'};
+  $('hallo').textContent=`Glück auf, ${c.kurz}. ${g[c.id]||''}`};
+
+/* ---------- TOUR ---------- */
+function renderHero(){const s=STOPS[S.akt],done=Object.keys(S.done).filter(k=>S.done[k]).length;
+  const vor=new Date()<START,dm=Math.max(0,Math.round((START-new Date())/60000));
+  $('hero').innerHTML=`${vor?`<div class="cond" style="font-size:22px;background:#fff;color:var(--blau);border-radius:10px;padding:8px 12px">Start in ${Math.floor(dm/60)} Std ${dm%60} Min · Sa 14:30 Landungsbrücken</div>`:''}<div class="nr">Stopp ${S.akt+1} von ${STOPS.length} · ${esc(s.t)}</div><h2>${esc(s.n)}</h2><div>${esc(s.k)}</div>
+  <div class="prog" aria-label="Fortschritt"><i style="width:${done/STOPS.length*100}%"></i></div>
+  <div class="row"><button class="btn2" id="zurueck" style="background:transparent;color:#fff;border-color:#fff">Zurück</button><button class="btn" id="weiter" style="background:#fff;color:var(--blau)">${S.akt<STOPS.length-1?'Abgehakt, weiter':'Tour beenden'}</button></div>`;
+  $('weiter').onclick=()=>{S.done[S.akt]=true;if(S.akt<STOPS.length-1){S.akt++;toast(`Weiter zu: ${STOPS[S.akt].n}`)}else toast('Tour geschafft. Ehrenrunde!');sync('akt','done');renderTour();renderBier();updMap()};
+  $('zurueck').onclick=()=>{if(S.akt>0){S.akt--;sync('akt');renderTour();renderBier();updMap()}}}
+function renderStops(){const guide=ME==='tim';
+  $('stops').innerHTML=STOPS.map((s,i)=>{const gk=s.gim,m=S.meter[i]??5;
+  return `<article class="card stop ${S.done[i]?'done':''} ${i===S.akt?'akt':''}" id="s${i}"><div class="zeit">${esc(s.t)}</div><div>
+   <h3>${i+1}. ${esc(s.n)}</h3><div class="muted">${esc(s.k)}</div>
+   ${S.stopBeers[i]?`<span class="tag">${S.stopBeers[i]} Bier hier</span>`:''}
+   <details ${guide?'open':''}><summary>${guide?'Dein Text, Tim':'Was Tim erzählt'}</summary><div class="guide">${esc(s.g)}${guide?`<label style="display:flex;gap:10px;align-items:center;margin-top:8px;font-weight:700;min-height:44px"><input type="checkbox" data-read="${i}" ${TIMREAD[i]?'checked':''} style="width:24px;height:24px;accent-color:var(--blau)"> Sitzt</label>`:''}</div></details>
+   <div class="gim"><b class="cond">Gimmick: ${esc(gk.t)}</b>${esc(gk.x)}
+    ${gk.meter?`<div class="meter"><input type="range" min="1" max="10" value="${m}" data-meter="${i}" aria-label="Unangenehm-Wert"><output id="mo${i}">${m}</output></div>`:''}
+    ${gk.rad?`<div class="links"><button class="btn" data-go="spiele">Zum Glücksrad</button></div>`:''}
+    <label><input type="checkbox" data-gim="${i}" ${S.gim[i]?'checked':''}> Erledigt</label></div>
+   <div class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.q)}&travelmode=walking" target="_blank" rel="noopener">Hinlaufen</a><button class="btn2" data-hier="${i}">Wir sind hier</button></div>
+  </div></article>`}).join('')}
+$('stops').addEventListener('change',e=>{const g=e.target.dataset.gim;const rd=e.target.dataset.read;if(rd!=null){TIMREAD[rd]=e.target.checked;try{localStorage.setItem('kiez-tim-read',JSON.stringify(TIMREAD))}catch(x){}renderPrep()}
+  if(g!=null){S.gim[g]=e.target.checked;sync('gim');if(e.target.checked)toast('Gimmick erledigt. Ehre!')}});
+$('stops').addEventListener('input',e=>{const m=e.target.dataset.meter;if(m!=null){S.meter[m]=+e.target.value;$('mo'+m).textContent=e.target.value;sync('meter')}});
+$('stops').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go)show(b.dataset.go);
+  if(b.dataset.hier!=null){S.akt=+b.dataset.hier;sync('akt');renderTour();renderBier();updMap();window.scrollTo({top:0,behavior:'smooth'})}});
+function renderPrep(){const tim=ME==='tim';$('timPrep').classList.toggle('hidden',!tim);if(!tim)return;
+  const n=STOPS.filter((_,i)=>TIMREAD[i]).length;$('timBar').style.width=n/STOPS.length*100+'%';
+  $('timStand').textContent=n===STOPS.length?'Alles sitzt. Du bist bereit, Guide.':`${n} von ${STOPS.length} Stopps sitzen.`}
+function renderTour(){renderHero();renderPrep();renderStops()}
+setInterval(()=>{if(Date.now()<START.getTime()+60000)renderHero()},60000);
+
+/* ---------- BIER ---------- */
+function renderBier(){const me=byId[ME];$('bierWer').textContent=me?`Biere von ${me.kurz}`:'Deine Biere';
+  $('meinBier').textContent=ME?S.beers[ME]:0;
+  const sum=CREW.reduce((a,c)=>a+S.beers[c.id],0),max=Math.max(1,...CREW.map(c=>S.beers[c.id]));
+  const sorted=CREW.slice().sort((a,b)=>S.beers[b.id]-S.beers[a.id]);
+  $('sumBier').textContent=sum;$('leader').textContent=S.beers[sorted[0].id]?sorted[0].kurz:'–';$('stopBier').textContent=S.stopBeers[S.akt]||0;
+  $('rang').innerHTML=sorted.map((c,i)=>`<div class="rz ${c.id===ME?'ich':''}"><span class="cond" style="font-size:18px;color:var(--grau)">${i+1}</span>
+   <div class="bar"><i style="width:${S.beers[c.id]/max*100}%"></i><span>${esc(c.kurz)}</span></div>
+   <button data-b="${c.id}" data-d="-1" aria-label="${esc(c.kurz)} minus">−</button><button data-b="${c.id}" data-d="1" aria-label="${esc(c.kurz)} plus">+</button><span class="n">${S.beers[c.id]}</span></div>`).join('')}
+function addBier(id,d){if(!id)return;const v=S.beers[id]+d;if(v<0)return;S.beers[id]=v;S.stopBeers[S.akt]=Math.max(0,(S.stopBeers[S.akt]||0)+d);save();bump('beers/'+id,d);bump('stopBeers/'+S.akt,d);renderBier();renderStops();
+  if(d>0&&v%3===0)toast(`${byId[id].kurz} bei ${v}. Zeit für ein Wasser dazwischen!`);
+  else if(d>0&&id==='kai'&&v===1)toast('Der Bierbeauftragte hat eröffnet.')}
+$('bierPlus').onclick=()=>{if(!ME){$('wer').classList.remove('hidden');return}addBier(ME,1)};
+$('bierMinus').onclick=()=>addBier(ME,-1);
+$('rang').addEventListener('click',e=>{const b=e.target.closest('button');if(b)addBier(b.dataset.b,+b.dataset.d)});
+
+/* ---------- SPIELE ---------- */
+let spinning=false;
+$('radBtn').onclick=()=>{if(spinning)return;spinning=true;const ziel=CREW[Math.floor(Math.random()*CREW.length)],auf=AUFGABEN[Math.floor(Math.random()*AUFGABEN.length)];
+  let n=0,steps=22+Math.floor(Math.random()*8);$('radAuf').textContent='…';
+  const tick=()=>{$('radName').textContent=CREW[n%CREW.length].kurz;n++;
+    if(n<steps)setTimeout(tick,40+n*n*0.6);else{$('radName').textContent=ziel.kurz;$('radAuf').textContent=`${ziel.kurz} ${auf}`;spinning=false;if(ziel.id==='tim'&&!S.bingoOn.includes(S.bingo.indexOf('Glücksrad trifft Tim')))toast('Bingo-Feld: Glücksrad trifft Tim!')}};
+  tick()};
+function bingoWins(){const on=new Set(S.bingoOn),L=[];for(let r=0;r<4;r++)L.push([0,1,2,3].map(c=>r*4+c));for(let c=0;c<4;c++)L.push([0,1,2,3].map(r=>r*4+c));L.push([0,5,10,15],[3,6,9,12]);
+  return L.filter(l=>l.every(i=>on.has(i)))}
+function renderBingo(){const w=new Set(bingoWins().flat());
+  $('bingo').innerHTML=S.bingo.map((t,i)=>`<button class="${S.bingoOn.includes(i)?'an':''} ${w.has(i)?'win':''}" data-i="${i}" aria-pressed="${S.bingoOn.includes(i)}">${esc(t)}</button>`).join('')}
+$('bingo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,before=bingoWins().length;
+  S.bingoOn=S.bingoOn.includes(i)?S.bingoOn.filter(x=>x!==i):[...S.bingoOn,i];sync('bingoOn');renderBingo();if(bingoWins().length>before)toast('BINGO! Der Rest zahlt die Kurzen.',3500)});
+$('bingoReset').onclick=()=>{S.bingo=shuffle(BINGO);S.bingoOn=[];sync('bingo','bingoOn');renderBingo()};
+
+/* ---------- CREW ---------- */
+function renderCrew(){$('crew').innerHTML=CREW.map(c=>`<article class="${c.id===ME?'ich':''}"><div class="av">${ini(c.name)}</div><div><h3>${esc(c.name)}</h3><div class="rolle">${esc(c.rolle)}</div><div class="muted">${esc(c.info)}</div><span class="tag" style="margin-top:6px">${S.beers[c.id]} Bier</span></div></article>`).join('')}
+$('reset').onclick=()=>$('resetOk').classList.remove('hidden');
+$('resetNein').onclick=()=>$('resetOk').classList.add('hidden');
+$('resetJa').onclick=()=>{S=fresh();save();if(fb)fb.set(shared());$('resetOk').classList.add('hidden');renderAll();updMap();toast('Alles zurückgesetzt')};
+
+/* ---------- KARTE ---------- */
+let map,markers=[],meMark;
+const enc=encodeURIComponent,Q=STOPS.map(s=>s.q);
+$('routeAll').href=`https://www.google.com/maps/dir/?api=1&origin=${enc(Q[0])}&destination=${enc(Q[Q.length-1])}&waypoints=${enc(Q.slice(1,-1).join('|'))}&travelmode=walking`;
+const routeSrc=()=>GMAPS_KEY?`https://www.google.com/maps/embed/v1/directions?key=${GMAPS_KEY}&origin=${enc(Q[0])}&destination=${enc(Q[Q.length-1])}&waypoints=${enc(Q.slice(1,-1).join('|'))}&mode=walking`
+  :`https://maps.google.com/maps?saddr=${enc(Q[0])}&daddr=${Q.slice(1).map(enc).join('+to:')}&dirflg=w&output=embed`;
+$('gSel').innerHTML=STOPS.map((s,i)=>`<option value="${i}">${i+1}. ${esc(s.n)}</option>`).join('');
+const setG=i=>{const s=STOPS[i];$('gSel').value=i;
+  $('gFrame').src=GMAPS_KEY?`https://www.google.com/maps/embed/v1/place?key=${GMAPS_KEY}&q=${enc(s.q)}&zoom=17`:`https://maps.google.com/maps?q=${enc(s.q)}&z=17&output=embed`;
+  $('gNav').href=`https://www.google.com/maps/dir/?api=1&destination=${enc(s.q)}&travelmode=walking`};
+$('gSel').onchange=e=>setG(+e.target.value);
+function initMap(){if(map||!window.L)return;map=L.map('map',{scrollWheelZoom:false}).setView([53.5495,9.961],15);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  L.polyline(STOPS.map(s=>s.ll),{color:'#004d9d',weight:5,dashArray:'8 8'}).addTo(map);
+  markers=STOPS.map((s,i)=>L.marker(s.ll,{icon:L.divIcon({className:'',html:`<div class="pin">${i+1}</div>`,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map).bindPopup(`<b>${i+1}. ${esc(s.n)}</b><br>${esc(s.t)} · ${esc(s.gim.t)}`).on('click',()=>setG(i)));
+  map.fitBounds(L.latLngBounds(STOPS.map(s=>s.ll)),{padding:[30,30]});updMap()}
+function updMap(){if(!map)return;markers.forEach((m,i)=>{const el=m.getElement()?.querySelector('.pin');if(el)el.className='pin'+(i===S.akt?' akt':S.done[i]?' done':'')})}
+$('locBtn').onclick=()=>{if(!navigator.geolocation){toast('Standort nicht verfügbar');return}
+  navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];if(!map)initMap();
+    if(meMark)meMark.setLatLng(ll);else meMark=L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:'#d23c3c',fillOpacity:1}).addTo(map).bindPopup('Hier bist du');map.setView(ll,16)},
+    ()=>toast('Standort erlauben, dann klappt\'s'),{enableHighAccuracy:true,timeout:10000})};
+
+/* ---------- TABS ---------- */
+function show(t){document.querySelectorAll('main').forEach(m=>m.classList.toggle('hidden',m.id!=='tab-'+t));
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  if(t==='karte'){initMap();setTimeout(()=>map&&map.invalidateSize(),60);if(!$('gFrame').src){setG(S.akt);$('gRoute').src=routeSrc()}}
+  if(t==='crew')renderCrew();window.scrollTo(0,0)}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+
+function renderAll(){greet();renderTour();renderBier();renderBingo();renderCrew()}
+if(!ME||!byId[ME])$('wer').classList.remove('hidden');
+renderAll();
+initFirebase();
+}
+</script>
+</body>
+</html>
