@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#004d9d">
-<title>Kieztour – Glück auf, St. Pauli</title>
+<meta name="apple-mobile-web-app-title" content="Trümmertours">
+<title>Trümmertours – Kieztour St. Pauli</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
@@ -52,6 +53,7 @@ nav button[aria-selected=true]{color:#fff;box-shadow:inset 0 4px 0 var(--akz)}
 <div id="wer" class="hidden">
   <div class="wrap">
     <div class="streifen" style="border-radius:8px"></div>
+    <div class="cond" style="font-size:20px;color:#cfe0f7;margin-top:16px">Trümmertours präsentiert: Kieztour St. Pauli</div>
     <h2>Glück auf! Wer bist du?</h2>
     <p style="margin:0;opacity:.9">Einmal antippen, dein Handy merkt sich das. Ändern kannst du es oben rechts.</p>
     <div class="grid" id="werGrid"></div>
@@ -60,7 +62,7 @@ nav button[aria-selected=true]{color:#fff;box-shadow:inset 0 4px 0 var(--akz)}
 
 <header>
   <div class="wrap">
-    <div><h1>Kieztour St. Pauli</h1><div class="sub" id="hallo">Glück auf, Männer</div></div>
+    <div><div class="cond" style="font-size:15px;letter-spacing:.08em;color:#cfe0f7">KIEZTOUR ST. PAULI · 12.12.</div><h1>Trümmertours</h1><div class="sub" id="hallo">Glück auf, Männer</div></div>
     <div style="display:flex;gap:6px;align-items:center"><span class="me" id="live" style="display:inline-flex;align-items:center;min-height:32px;background:rgba(255,255,255,.08)">Lokal</span><button class="me" id="meBtn" aria-label="Person wechseln">Wer bin ich?</button></div>
   </div>
   <div class="streifen"></div>
@@ -100,7 +102,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--blau)
   </section>
   <section class="card hidden" id="timPrep" style="border-top:8px solid var(--blau)">
     <h2 class="cond" style="font-size:30px;color:var(--tief)">Tims Vorbereitung</h2>
-    <p style="margin:6px 0">Moin Tim, diesen Bereich siehst nur du. Die anderen bekommen den Link erst morgen, du hast also heute Zeit, alles in Ruhe durchzugehen.</p>
+    <p style="margin:6px 0">Moin Tim, du bist morgen der Chef der Trümmertours. Diesen Bereich siehst nur du. Die anderen bekommen den Link erst morgen, du hast also heute Zeit, alles in Ruhe durchzugehen.</p>
     <h3 class="cond" style="font-size:22px;color:var(--blau);margin-top:12px">Deine Aufgabe morgen</h3>
     <ul style="margin:6px 0 0;padding-left:18px">
       <li><b>Tourguide:</b> Du führst die Truppe von Stopp zu Stopp. An jedem Stopp liest du deinen Text vor, er steht aufgeklappt bei jedem Stopp.</li>
@@ -167,10 +169,10 @@ select{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:2p
 <main class="wrap hidden" id="tab-fotos">
   <div class="card">
     <h3 class="cond" style="font-size:26px;color:var(--tief)">Foto-Challenge</h3>
-    <p class="muted" style="margin:4px 0 10px">Jeder Stopp hat einen Foto-Auftrag. Alle Fotos landen hier für die ganze Crew. Einzelnes Foto antippen, dann „Teilen“ und Instagram wählen.</p>
+    <p class="muted" style="margin:4px 0 10px">Jeder Stopp hat einen Foto-Auftrag. Alle Fotos landen hier für die ganze Trümmertruppe. Einzelnes Foto antippen, dann „Teilen“ und Instagram wählen.</p>
     <select id="fSel" aria-label="Stopp für das Foto"></select>
     <div class="gim" id="fTask"></div>
-    <div class="links"><label class="uplbl" for="fIn">Foto hochladen</label><a id="insta" class="hidden" target="_blank" rel="noopener">Zu unserem Instagram</a></div>
+    <div class="links"><label class="uplbl" for="fIn">Foto hochladen</label><a id="insta" class="hidden" target="_blank" rel="noopener">@Trümmertours auf Instagram</a></div>
     <input type="file" id="fIn" accept="image/*" hidden>
     <div class="muted" id="fStat" style="margin-top:6px"></div>
   </div>
@@ -216,6 +218,7 @@ select{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:2p
 .crew article.ich{outline:3px solid var(--rot)}
 </style>
 <main class="wrap hidden" id="tab-crew">
+  <h2 class="cond" style="font-size:34px;color:var(--tief);margin-top:16px">Die Trümmertours</h2>
   <div class="crew" id="crew"></div>
   <div class="card" id="resetCard"><b>Daten zurücksetzen</b><p class="muted" style="margin:4px 0 10px">Löscht Häkchen, Bingo und Tour-Fortschritt. Für alle.</p><button class="btn2" id="reset" style="border-color:var(--rot);color:var(--rot)">Alles zurücksetzen</button><div id="resetOk" class="hidden links"><button class="btn" style="background:var(--rot)" id="resetJa">Ja, wirklich löschen</button><button class="btn2" id="resetNein">Abbrechen</button></div></div>
 </main>
@@ -251,8 +254,8 @@ const byId=Object.fromEntries(CREW.map(c=>[c.id,c]));
 /* ---------- STOPPS ---------- */
 const STOPS=[
  {t:'14:30',n:'Landungsbrücken',foto:'Gruppenfoto mit dem Hafen im Rücken.',q:'St. Pauli Landungsbrücken, Hamburg',ll:[53.5458,9.9690],k:'Treffpunkt am Hafen, erstes Bier am Wasser.',
-  g:'Willkommen, Männer. Hier legen seit über 100 Jahren die Schiffe an. Ab jetzt gilt: Wer zurückfällt, zahlt die nächste Runde.',
-  gim:{t:'Anstoß',x:'Gruppenfoto mit Hafen im Rücken. Kai ruft „Glück auf, Männer!“ und eröffnet mit dem ersten Schluck offiziell den Abend.'}},
+  g:'Willkommen bei den Trümmertours, Männer. Hier legen seit über 100 Jahren die Schiffe an. Ab jetzt gilt: Wer zurückfällt, zahlt die nächste Runde.',
+  gim:{t:'Anstoß',x:'Gruppenfoto mit Hafen im Rücken. Kai ruft „Glück auf, Trümmertours!“ und eröffnet mit dem ersten Schluck offiziell den Abend.'}},
  {t:'14:50',n:'Alter Elbtunnel',foto:'Alle zehn in der Tunnelröhre, Raphi vorne.',q:'Alter Elbtunnel, Hamburg',ll:[53.5455,9.9662],k:'Zu Fuß unter der Elbe durch, drüben Skyline-Blick.',
   g:'Eröffnet 1911, rund 24 Meter unter der Elbe, gut 400 Meter lang. Autos fahren bis heute mit Fahrstühlen runter. Von der anderen Seite gibt\'s den besten Blick auf Hafen und Elbphilharmonie.',
   gim:{t:'Tunnel-Echo',x:'In der Röhre einmal gemeinsam „Glück auf!“ brüllen. Raphi läuft vorne, damit er nicht verloren geht.'}},
@@ -359,7 +362,7 @@ function renderHero(){const s=STOPS[S.akt],done=Object.keys(S.done).filter(k=>S.
   $('hero').innerHTML=`${vor?`<div class="cond" style="font-size:22px;background:#fff;color:var(--blau);border-radius:10px;padding:8px 12px">Start in ${Math.floor(dm/60)} Std ${dm%60} Min · Sa 14:30 Landungsbrücken</div>`:''}<div class="nr">Stopp ${S.akt+1} von ${STOPS.length} · ${esc(s.t)}</div><h2>${esc(s.n)}</h2><div>${esc(s.k)}</div>
   <div class="prog" aria-label="Fortschritt"><i style="width:${done/STOPS.length*100}%"></i></div>
   ${chef()?'':'<div style="font-size:14px;opacity:.8">Tim schaltet die Tour weiter.</div>'}<div class="row ${chef()?'':'hidden'}"><button class="btn2" id="zurueck" style="background:transparent;color:#fff;border-color:#fff">Zurück</button><button class="btn" id="weiter" style="background:#fff;color:var(--blau)">${S.akt<STOPS.length-1?'Abgehakt, weiter':'Tour beenden'}</button></div>`;
-  $('weiter').onclick=()=>{S.done[S.akt]=true;if(S.akt<STOPS.length-1){S.akt++;toast(`Weiter zu: ${STOPS[S.akt].n}`)}else toast('Tour geschafft. Ehrenrunde!');sync('akt','done');renderTour();renderBier();updMap()};
+  $('weiter').onclick=()=>{S.done[S.akt]=true;if(S.akt<STOPS.length-1){S.akt++;toast(`Weiter zu: ${STOPS[S.akt].n}`)}else toast('Trümmertours geschafft. Ehrenrunde!');sync('akt','done');renderTour();renderBier();updMap()};
   $('zurueck').onclick=()=>{if(S.akt>0){S.akt--;sync('akt');renderTour();renderBier();updMap()}}}
 function renderStops(){const guide=ME==='tim';
   $('stops').innerHTML=STOPS.map((s,i)=>{const gk=s.gim,m=S.meter[i]??5;
@@ -419,8 +422,8 @@ $('gal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   $('lbImg').src=f.img;$('lbCap').textContent=`${STOPS[f.stop]?.n||''} · ${byId[f.who]?.kurz||'?'} · ${new Date(f.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`;
   $('lbDel').classList.toggle('hidden',!(f.who===ME||chef()));$('lb').classList.remove('hidden')});
 $('lbX').onclick=()=>$('lb').classList.add('hidden');
-const lbFile=async()=>{const blob=await (await fetch(FOTOS[LB].img)).blob();return new File([blob],`kieztour-${FOTOS[LB].t}.jpg`,{type:'image/jpeg'})};
-const lbSave=()=>{const a=document.createElement('a');a.href=FOTOS[LB].img;a.download=`kieztour-${FOTOS[LB].t}.jpg`;document.body.appendChild(a);a.click();a.remove()};
+const lbFile=async()=>{const blob=await (await fetch(FOTOS[LB].img)).blob();return new File([blob],`truemmertours-${FOTOS[LB].t}.jpg`,{type:'image/jpeg'})};
+const lbSave=()=>{const a=document.createElement('a');a.href=FOTOS[LB].img;a.download=`truemmertours-${FOTOS[LB].t}.jpg`;document.body.appendChild(a);a.click();a.remove()};
 $('lbSave').onclick=lbSave;
 $('lbShare').onclick=async()=>{try{const file=await lbFile();if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});else{lbSave();toast('Teilen geht in diesem Browser nicht, Foto wurde gespeichert')}}catch(x){if(x.name!=='AbortError')toast('Teilen hat nicht geklappt')}};
 $('lbDel').onclick=()=>{if(fotoRef&&!LB.startsWith('l'))fotoRef.child(LB).remove();else{delete FOTOS[LB];fotosChanged()}$('lb').classList.add('hidden');toast('Foto gelöscht')};
